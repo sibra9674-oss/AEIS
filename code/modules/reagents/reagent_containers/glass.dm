@@ -5,7 +5,7 @@
 	icon_state = "null"
 	worn_icon_state = "null"
 	amount_per_transfer_from_this = 10
-	possible_transfer_amounts = list(5,10,15,20,30,60)
+	possible_transfer_amounts = list(1,2,3,5,10,15,20,30,60)
 	volume = 60
 	reagent_flags = OPENCONTAINER
 	var/base_name = " "
@@ -155,7 +155,7 @@
 	icon_state = "beakerlarge"
 	volume = 120
 	amount_per_transfer_from_this = 10
-	possible_transfer_amounts = list(5,10,15,20,30,40,60,120)
+	possible_transfer_amounts = list(1,2,3,5,10,15,20,30,40,60,120)
 
 /obj/item/reagent_containers/glass/beaker/noreact
 	name = "cryostasis beaker"
@@ -171,7 +171,7 @@
 	icon_state = "beakerbluespace"
 	volume = 300
 	amount_per_transfer_from_this = 10
-	possible_transfer_amounts = list(5, 10, 15, 20, 30, 50, 60, 100, 120, 150, 300)
+	possible_transfer_amounts = list(1, 2, 3, 5, 10, 15, 20, 30, 50, 60, 100, 120, 150, 300)
 
 /obj/item/reagent_containers/glass/beaker/vial
 	name = "vial"
@@ -179,7 +179,7 @@
 	icon_state = "vial"
 	volume = 30
 	amount_per_transfer_from_this = 10
-	possible_transfer_amounts = list(5, 10, 15, 30)
+	possible_transfer_amounts = list(1, 2, 3, 5, 10, 15, 30)
 
 /obj/item/reagent_containers/glass/beaker/cryoxadone
 	list_reagents = list(
