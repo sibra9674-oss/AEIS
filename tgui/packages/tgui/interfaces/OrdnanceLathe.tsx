@@ -38,7 +38,7 @@ type Data = {
   queuemax: number;
 };
 
-export const Autolathe = () => {
+export const OrdnanceLathe = () => {
   const { data } = useBackend<Data>();
 
   const { queued } = data;
