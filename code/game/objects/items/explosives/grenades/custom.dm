@@ -16,7 +16,6 @@
 	force = 2
 	dangerous = TRUE
 	overlay_type = null
-	var/base_icon_state
 	var/creator
 	/// The assembly (igniter + sensor) that sets the grenade off
 	var/obj/item/assembly_holder/detonator
