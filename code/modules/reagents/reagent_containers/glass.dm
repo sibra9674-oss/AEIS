@@ -157,6 +157,44 @@
 	amount_per_transfer_from_this = 10
 	possible_transfer_amounts = list(1,2,3,5,10,15,20,30,40,60,120)
 
+/// Ported from CM: the beaker itself works as a silver catalyst (see handle_reactions)
+/obj/item/reagent_containers/glass/beaker/silver
+	name = "large silver beaker"
+	desc = "A large silver beaker. Can hold up to 240 units. The beaker itself acts as a silver catalyst."
+	icon = 'icons/obj/items/ot_beaker.dmi'
+	icon_state = "beakersilver"
+	worn_icon_state = "beakersilver"
+	volume = 240
+	amount_per_transfer_from_this = 10
+	possible_transfer_amounts = list(1,2,3,5,10,15,20,30,40,60,80,120,240)
+	pixel_y = 5
+
+/obj/item/reagent_containers/glass/beaker/silver/update_overlays()
+	. = list()
+	if(reagents?.total_volume)
+		//like CM: always uses the large beaker fill icons
+		var/image/filling = image('icons/obj/reagentfillings.dmi', src, "beakerlarge10")
+		var/percent = round((reagents.total_volume / volume) * 100)
+		switch(percent)
+			if(0 to 9)
+				filling.icon_state = "beakerlarge-10"
+			if(10 to 24)
+				filling.icon_state = "beakerlarge10"
+			if(25 to 49)
+				filling.icon_state = "beakerlarge25"
+			if(50 to 74)
+				filling.icon_state = "beakerlarge50"
+			if(75 to 79)
+				filling.icon_state = "beakerlarge75"
+			if(80 to 90)
+				filling.icon_state = "beakerlarge80"
+			if(91 to INFINITY)
+				filling.icon_state = "beakerlarge100"
+		filling.color = mix_color_from_reagents(reagents.reagent_list)
+		. += filling
+	if(!is_open_container())
+		. += image(icon, src, "lid_[initial(icon_state)]")
+
 /obj/item/reagent_containers/glass/beaker/noreact
 	name = "cryostasis beaker"
 	desc = "A cryostasis beaker that allows for chemical storage without reactions. Can hold up to 60 units."

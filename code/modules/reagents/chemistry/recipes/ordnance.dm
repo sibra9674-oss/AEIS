@@ -36,6 +36,7 @@
 	name = "Formaldehyde"
 	required_reagents = list(/datum/reagent/methane = 1, /datum/reagent/oxygen = 1, /datum/reagent/toxin/phoron = 1)
 	required_catalysts = list(/datum/reagent/silver = 5)
+	smoking = TRUE
 	results = list(/datum/reagent/formaldehyde = 3)
 
 /datum/chemical_reaction/paraformaldehyde
