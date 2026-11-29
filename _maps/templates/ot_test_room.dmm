@@ -73,6 +73,18 @@
 /obj/effect/landmark/start/job/ordnance_tech,
 /turf/open/floor/iron,
 /area/testroom)
+"Z" = (
+/obj/structure/closet/secure_closet/engineering_welding/ot_materials,
+/turf/open/floor/iron,
+/area/testroom)
+"R" = (
+/obj/structure/closet/secure_closet/freezer/industry,
+/turf/open/floor/iron,
+/area/testroom)
+"N" = (
+/obj/item/demolitions_scanner,
+/turf/open/floor/iron,
+/area/testroom)
 
 (1,1,1) = {"
 a
@@ -93,7 +105,7 @@ m
 m
 m
 V
-m
+R
 a
 "}
 (3,1,1) = {"
@@ -104,7 +116,7 @@ m
 m
 F
 E
-m
+Z
 a
 "}
 (4,1,1) = {"
@@ -115,7 +127,7 @@ t
 m
 m
 m
-m
+N
 a
 "}
 (5,1,1) = {"
