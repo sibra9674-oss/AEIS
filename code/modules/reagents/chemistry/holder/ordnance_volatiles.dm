@@ -174,3 +174,13 @@
 	log_game("Chemical fire (intensity [intensity], duration [duration], radius [radius]) at [AREACOORD(sourceturf)], made by [source_atom ? key_name(source_atom) : "unknown"].")
 	flame_radius(radius, sourceturf, intensity, duration)
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(playsound), sourceturf, 'sound/weapons/guns/fire/flamethrower1.ogg', 25, 1), 0.5 SECONDS)
+
+/// Ported from CM: swaps the listed reagents for a result, only if all of them are present in full
+/datum/reagents/proc/replace_with(list/replacing, result, amount)
+	for(var/reagent_type in replacing)
+		if(get_reagent_amount(reagent_type) < replacing[reagent_type])
+			return FALSE
+	for(var/reagent_type in replacing)
+		remove_reagent(reagent_type, replacing[reagent_type])
+	add_reagent(result, amount)
+	return TRUE

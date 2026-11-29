@@ -706,3 +706,40 @@
 	new /obj/item/reagent_containers/glass/beaker/large/lithium(src)
 	new /obj/item/reagent_containers/glass/beaker/large/sodiumchloride(src)
 	new /obj/item/reagent_containers/glass/beaker/large/potassiumchloride(src)
+
+
+//Industry freezer, ported from CM-SS13 (closets/secure/freezer.dm). Formaldehyde and water in containers left inside slowly become paraformaldehyde while the door stays closed.
+//Adaptation: CM spawns a hidden /obj/structure/machinery/paraform_cooler just to get processing; here the freezer processes itself. CM's ACCESS_MARINE_OT does not exist, the chemistry access is used like in the OT vendor.
+/obj/structure/closet/secure_closet/freezer/industry
+	name = "Industry Freezer"
+	desc = "A powerful fine-tuned freezer used to polymerize chemicals in the cold. This one is set to the perfect temperature for paraformaldehyde polymerization. The freezer must be kept closed for polymerization."
+	req_access = list(ACCESS_MARINE_CHEMISTRY)
+	var/cooldown = 5
+	var/list/polymerization_recipe = list(/datum/reagent/formaldehyde = 3, /datum/reagent/water = 3)
+
+/obj/structure/closet/secure_closet/freezer/industry/Initialize(mapload)
+	. = ..()
+	START_PROCESSING(SSobj, src)
+
+/obj/structure/closet/secure_closet/freezer/industry/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	return ..()
+
+/obj/structure/closet/secure_closet/freezer/industry/process()
+	if(opened)
+		return
+	if(cooldown)
+		cooldown--
+		return
+	cooldown = 5
+	var/containers = 0
+	var/containers_ready = FALSE
+	for(var/obj/item/reagent_containers/glass/container in contents)
+		if(container.reagents.replace_with(polymerization_recipe, /datum/reagent/paraformaldehyde, 3))
+			containers++
+			if(!container.reagents.has_reagent(/datum/reagent/formaldehyde, 3) || !container.reagents.has_reagent(/datum/reagent/water, 3))
+				containers_ready = TRUE
+		if(containers > 3)
+			break
+	if(containers_ready) //at least 1 container has finished, ring the bell
+		playsound(loc, 'sound/machines/ding.ogg', 150)
