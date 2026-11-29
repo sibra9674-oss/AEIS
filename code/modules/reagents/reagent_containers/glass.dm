@@ -170,8 +170,8 @@
 	pixel_y = 5
 
 /obj/item/reagent_containers/glass/beaker/silver/update_overlays()
-	. = ..()
-	.Cut() //the parent fill/lid use "beakersilver" states that do not exist, CM-like own overlays below
+	. = ..() //called for the must_call_parent rule
+	. = list() //the parent fill/lid use "beakersilver" states that do not exist, so own overlays below
 	if(reagents?.total_volume)
 		//like CM: always uses the large beaker fill icons
 		var/image/filling = image('icons/obj/reagentfillings.dmi', src, "beakerlarge10")
