@@ -142,7 +142,7 @@
 
 		log_game("Chemical explosion (power [ex_power], falloff [ex_falloff]) at [AREACOORD(sourceturf)], made by [source_atom ? key_name(source_atom) : "unknown"].")
 		create_shrapnel(sourceturf, shards, dir, shrapnel_angle, shard_type)
-		if((istype(holder_atom, /obj/item/explosive/plastic) || istype(holder_atom, /obj/item/explosive/grenade)) && (ismob(holder_atom.loc) || isstructure(holder_atom.loc)))
+		if((istype(holder_atom, /obj/item/explosive/plastique) || istype(holder_atom, /obj/item/explosive/grenade)) && (ismob(holder_atom.loc) || isstructure(holder_atom.loc)))
 			addtimer(CALLBACK(holder_atom.loc, TYPE_PROC_REF(/atom, ex_act), ex_power), 0.2 SECONDS)
 			ex_power = ex_power / 2
 		addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), sourceturf, ex_power, ex_falloff, ex_falloff_shape, null, dir), 0.2 SECONDS)
