@@ -164,5 +164,6 @@
 /datum/skills/ot
 	name = ORDNANCE_TECH
 	engineer = SKILL_ENGINEER_MASTER
+	medical = SKILL_MEDICAL_NOVICE //chemistry machines (dispenser, chem master) need it
 	construction = SKILL_CONSTRUCTION_MASTER
 	powerloader = SKILL_POWERLOADER_MASTER

@@ -15,8 +15,8 @@
 	required_reagents = list(/datum/reagent/ammonia = 1, /datum/reagent/toxin/acid/polyacid = 1)
 	results = list(/datum/reagent/ammonium_nitrate = 2)
 
-/datum/chemical_reaction/ordnance_explosive/anfo_ordnance
-	name = "ANFO (ammonium nitrate)"
+/datum/chemical_reaction/ordnance_explosive/anfo
+	name = "ANFO"
 	required_reagents = list(/datum/reagent/ammonium_nitrate = 2, /datum/reagent/fuel = 1)
 	results = list(/datum/reagent/anfo = 2)
 	sensitivity_threshold = 60.001

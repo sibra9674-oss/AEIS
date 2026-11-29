@@ -183,6 +183,7 @@
 	glasses = /obj/item/clothing/glasses/welding/flipped
 	head = /obj/item/clothing/head/tgmccap/req
 	r_pocket = /obj/item/storage/pouch/general/medium
+	l_pocket = /obj/item/demolitions_scanner
 	back = /obj/item/storage/backpack/marine/engineerpack
 
 /datum/outfit/job/requisitions/officer

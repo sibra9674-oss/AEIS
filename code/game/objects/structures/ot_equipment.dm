@@ -538,3 +538,171 @@
 /obj/machinery/ordnance_lathe/debug
 	restrict_to_ot = FALSE
 	stored_material = list("metal" = 10000, "glass" = 10000)
+
+
+//Reagent canisters for refilling the storage tanks, ported from CM-SS13 (glass.dm /canister). Sprites from CM tank.dmi.
+/obj/item/reagent_containers/glass/canister
+	name = "Hydrogen canister"
+	desc = "A canister containing pressurized hydrogen. Can be used to refill storage tanks."
+	icon = 'icons/obj/items/ot_canister.dmi'
+	icon_state = "canister_hydrogen"
+	worn_icon_state = "canister_hydrogen"
+	amount_per_transfer_from_this = 100
+	possible_transfer_amounts = list(50, 100, 200, 300, 400)
+	volume = 400
+	list_reagents = list(/datum/reagent/hydrogen = 400)
+
+/// CM: canisters only work on dispensers/tanks, and "you can't spill a canister"
+/obj/item/reagent_containers/glass/canister/afterattack(obj/target, mob/user, proximity)
+	if(!istype(target, /obj/structure/reagent_dispensers))
+		return
+	return ..()
+
+/obj/item/reagent_containers/glass/canister/try_splash(mob/user, atom/target)
+	return
+
+/obj/item/reagent_containers/glass/canister/ammonia
+	name = "Ammonia canister"
+	desc = "A canister containing pressurized ammonia. Can be used to refill storage tanks."
+	icon_state = "canister_ammonia"
+	worn_icon_state = "canister_ammonia"
+	list_reagents = list(/datum/reagent/ammonia = 400)
+
+/obj/item/reagent_containers/glass/canister/methane
+	name = "Methane canister"
+	desc = "A canister containing pressurized methane. Can be used to refill storage tanks."
+	icon_state = "canister_methane"
+	worn_icon_state = "canister_methane"
+	list_reagents = list(/datum/reagent/methane = 400)
+
+/obj/item/reagent_containers/glass/canister/pacid
+	name = "Polytrinic acid canister"
+	desc = "A canister containing pressurized polytrinic acid. Can be used to refill storage tanks."
+	icon_state = "canister_pacid"
+	worn_icon_state = "canister_pacid"
+	list_reagents = list(/datum/reagent/toxin/acid/polyacid = 400)
+
+/obj/item/reagent_containers/glass/canister/oxygen
+	name = "Oxygen canister"
+	desc = "A canister containing pressurized oxygen. Can be used to refill storage tanks."
+	icon_state = "canister_oxygen"
+	worn_icon_state = "canister_oxygen"
+	list_reagents = list(/datum/reagent/oxygen = 400)
+
+
+//Demolitions scanner, ported from CM-SS13 (scanners.dm /demo_scanner). Flamer tank, rocket and mortar branches are not ported: those items do not exist here yet.
+/obj/item/demolitions_scanner
+	name = "demolitions scanner"
+	desc = "A hand-held specially designed reagent scanner meant for analyzing bombs. It can report explosive and fire hazards from chemical containers and explosive casings, including explosive and fire intensity. However, it can not predict effects such as shrapnel or burn duration nor predict hazards caused from immediate chemical reactions."
+	icon = 'icons/obj/items/ot_scanner.dmi'
+	icon_state = "demolitions_scanner"
+	w_class = WEIGHT_CLASS_SMALL
+	atom_flags = CONDUCT
+	equip_slot_flags = ITEM_SLOT_BELT
+	throwforce = 5
+	throw_speed = 5
+	throw_range = 20
+	var/scan_name = ""
+	var/dat = ""
+	var/ex_potential = 0
+	var/int_potential = 0
+	var/rad_potential = 0
+	var/datum/reagents/holder
+
+/obj/item/demolitions_scanner/afterattack(atom/target, mob/user, proximity)
+	if(!proximity || user.stat || !isobj(target))
+		return
+	if(user.skills.getRating(SKILL_ENGINEER) < SKILL_ENGINEER_METAL)
+		to_chat(user, span_warning("You do not know how to use the [name]."))
+		return
+	var/obj/O = target
+	scan_name = O.name
+	dat = ""
+	ex_potential = 0
+	int_potential = 0
+	rad_potential = 0
+	holder = null
+
+	if(istype(O, /obj/item/explosive/grenade/custom))
+		var/obj/item/explosive/grenade/custom/E = O
+		holder = E.reagents
+		for(var/obj/container in E.containers)
+			scan(container)
+	else if(istype(O, /obj/item/explosive))
+		to_chat(user, span_notice("ERROR: This brand of explosive is under data protection. Scan has been cancelled."))
+		return
+	else
+		scan(O)
+		if(O.reagents)
+			holder = O.reagents
+	if(dat && holder)
+		if(ex_potential)
+			dat += span_warning("<br>EXPLOSIVE HAZARD: ignition will create explosive detonation.<br>Potential detonation power: [min(ex_potential, holder.max_ex_power)]")
+		if(int_potential)
+			dat += span_danger("<br>FIRE HAZARD: ignition will create chemical fire.<br>Expected fire intensity rating of [min(max(int_potential, holder.min_fire_int), holder.max_fire_int)] in a [min(max(rad_potential, holder.min_fire_rad), holder.max_fire_rad)] meter radius.")
+		to_chat(user, span_notice("Chemicals found: [dat]"))
+	else
+		to_chat(user, span_notice("No active chemical agents found in [O]."))
+
+/obj/item/demolitions_scanner/proc/scan(obj/O)
+	if(QDELETED(O.reagents))
+		return
+	for(var/datum/reagent/R in O.reagents.reagent_list)
+		dat += span_notice("<br>[R.name]: [R.volume]u")
+		if(R.explosive)
+			ex_potential += R.volume * R.power
+		if(R.chemfiresupp)
+			int_potential += R.intensitymod * R.volume
+			rad_potential += R.radiusmod * R.volume
+
+/obj/item/demolitions_scanner/attack_self(mob/user)
+	. = ..()
+	if(.)
+		return
+	if(!dat)
+		to_chat(user, span_notice("No scan data available."))
+		return
+	if(tgui_alert(user, "Print latest scan?", scan_name, list("Yes", "No")) != "Yes")
+		return
+	var/obj/item/paper/printing = new
+	printing.name = scan_name
+	printing.info = "Chemicals found: [dat]"
+	user.put_in_hands(printing)
+
+
+//Ready-filled beakers and the materials closet, ported from CM-SS13 (glass.dm / closets/secure/engineering.dm "workshop materials").
+/obj/item/reagent_containers/glass/beaker/ethanol
+	name = "ethanol beaker"
+	list_reagents = list(/datum/reagent/consumable/ethanol = 60)
+
+/obj/item/reagent_containers/glass/beaker/large/phosphorus
+	name = "phosphorus beaker"
+	list_reagents = list(/datum/reagent/phosphorus = 120)
+
+/obj/item/reagent_containers/glass/beaker/large/lithium
+	name = "lithium beaker"
+	list_reagents = list(/datum/reagent/lithium = 120)
+
+/obj/item/reagent_containers/glass/beaker/large/sodiumchloride
+	name = "sodium chloride beaker"
+	list_reagents = list(/datum/reagent/consumable/sodiumchloride = 120)
+
+/obj/item/reagent_containers/glass/beaker/large/potassiumchloride
+	name = "potassium chloride beaker"
+	list_reagents = list(/datum/reagent/toxin/potassium_chloride = 120)
+
+//Uses the welding locker sprites: the CM "secureenggen" ones do not exist in this build
+/obj/structure/closet/secure_closet/engineering_welding/ot_materials
+	name = "workshop materials"
+
+/obj/structure/closet/secure_closet/engineering_welding/ot_materials/PopulateContents()
+	new /obj/item/reagent_containers/glass/canister/pacid(src)
+	new /obj/item/reagent_containers/glass/canister/methane(src)
+	new /obj/item/reagent_containers/glass/canister/ammonia(src)
+	new /obj/item/reagent_containers/glass/canister/oxygen(src)
+	for(var/i in 1 to 4)
+		new /obj/item/reagent_containers/glass/beaker/large/phosphorus(src)
+	new /obj/item/reagent_containers/glass/beaker/ethanol(src)
+	new /obj/item/reagent_containers/glass/beaker/large/lithium(src)
+	new /obj/item/reagent_containers/glass/beaker/large/sodiumchloride(src)
+	new /obj/item/reagent_containers/glass/beaker/large/potassiumchloride(src)
