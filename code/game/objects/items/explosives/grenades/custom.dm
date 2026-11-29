@@ -147,6 +147,15 @@
 	else
 		return ..()
 
+/// Ported from CM: makes this grenade a copy of another one (the demolitions simulator detonates copies)
+/obj/item/explosive/grenade/custom/proc/make_copy_of(obj/item/explosive/grenade/custom/other)
+	assembly_stage = other.assembly_stage
+	falloff_mode = other.falloff_mode
+	for(var/obj/item/reagent_containers/glass/other_container in other.containers)
+		var/obj/item/reagent_containers/glass/new_container = new other_container.type()
+		other_container.reagents.copy_to(new_container, other_container.reagents.total_volume)
+		containers += new_container
+
 /// Starts the sensors of the detonator, the igniter fires when they pulse
 /obj/item/explosive/grenade/custom/proc/activate_sensors()
 	if(!detonator || assembly_stage < ASSEMBLY_LOCKED)
