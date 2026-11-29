@@ -217,16 +217,17 @@
 	var/category
 	var/is_stack = FALSE
 
+//Costs are the CM item matter (4250 / 7000 metal) scaled to our 100 units per sheet (CM sheet = 3750)
 /datum/autolathe/recipe/ot_casing
-	name = "Chemical grenade casing"
-	path = /obj/item/explosive/grenade/chem_grenade
-	resources = list("metal" = 150)
+	name = "M40 Grenade Casing"
+	path = /obj/item/explosive/grenade/custom
+	resources = list("metal" = 113)
 	category = "Explosives"
 
 /datum/autolathe/recipe/ot_casing_large
-	name = "Large chemical grenade casing"
-	path = /obj/item/explosive/grenade/chem_grenade/large
-	resources = list("metal" = 300)
+	name = "M15 Grenade Casing"
+	path = /obj/item/explosive/grenade/custom/large
+	resources = list("metal" = 187)
 	category = "Explosives"
 
 /datum/autolathe/recipe/ot_beaker
