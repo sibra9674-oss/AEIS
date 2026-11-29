@@ -173,6 +173,7 @@
 	L.set_drowsyness(max(L.drowsyness, 30))
 
 /datum/reagent/oxygen
+	properties = list(PROPERTY_OXIDIZING = 2)
 	name = "Oxygen"
 	description = "A colorless, odorless gas."
 	reagent_state = GAS
@@ -199,6 +200,7 @@
 	custom_metabolism = REAGENTS_METABOLISM * 0.05
 
 /datum/reagent/hydrogen
+	properties = list(PROPERTY_FUELING = 1)
 	name = "Hydrogen"
 	description = "A colorless, odorless, nonmetallic, tasteless, highly combustible diatomic gas."
 	reagent_state = GAS
@@ -311,6 +313,7 @@
 	taste_description = "vinegar"
 
 /datum/reagent/lithium
+	properties = list(PROPERTY_OXIDIZING = 1)
 	name = "Lithium"
 	description = "A chemical element, used as antidepressant."
 	reagent_state = SOLID
@@ -341,6 +344,9 @@
 	custom_metabolism = REAGENTS_METABOLISM * 0.05
 
 /datum/reagent/nitroglycerin
+	explosive = TRUE
+	power = 1
+	falloff_modifier = -0.5
 	name = "Nitroglycerin"
 	description = "Nitroglycerin is a heavy, colorless, oily, explosive liquid obtained by nitrating glycerol."
 	reagent_state = LIQUID
@@ -428,6 +434,7 @@
 	taste_multi = 0
 
 /datum/reagent/fuel
+	properties = list(PROPERTY_FUELING = 5, PROPERTY_OXIDIZING = 3, PROPERTY_VISCOUS = 4)
 	name = "Welding fuel"
 	description = "Required for blowtorches. Highly flamable."
 	color = "#660000" // rgb: 102, 0, 0

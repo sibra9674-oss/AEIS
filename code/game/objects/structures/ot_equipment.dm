@@ -162,6 +162,7 @@
 
 //Methane did not exist as a reagent in this build
 /datum/reagent/methane
+	properties = list(PROPERTY_FLOWING = 3, PROPERTY_VISCOUS = 3, PROPERTY_FUELING = 2)
 	name = "Methane"
 	description = "A colorless, odorless, highly flammable gas."
 	reagent_state = GAS
