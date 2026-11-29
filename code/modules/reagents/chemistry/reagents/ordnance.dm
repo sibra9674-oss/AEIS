@@ -31,3 +31,35 @@
 	falloff_modifier = -0.2
 	chemfiresupp = TRUE
 	properties = list(PROPERTY_OXIDIZING = 2)
+
+/datum/reagent/ammonium_nitrate
+	name = "Ammonium Nitrate"
+	description = "A white crystalline compound that is used in agriculture as a high-nitrogen fertilizer. On its own, ammonium nitrate is not explosive, but rapidly becomes so when mixed with fuel oil."
+	reagent_state = SOLID
+	color = "#E5E5E5"
+	explosive = TRUE
+	power = 0.4
+	falloff_modifier = 1.5
+	chemfiresupp = TRUE
+	durationmod = -0.2
+	intensitymod = 0.5
+
+/datum/reagent/hexamine
+	name = "Hexamine"
+	description = "A crystalline compound that sees many uses varying from food additives, making plastics, treating urinary tract infections, as a smokeless heating element in military rations and as an ingredient in explosives."
+	reagent_state = SOLID
+	color = "#F0F0F0"
+	chemfiresupp = TRUE
+	durationmod = 0.5
+
+/datum/reagent/formaldehyde
+	name = "Formaldehyde"
+	description = "Formaldehyde is a toxic organic gas that is mostly used in making resins, polymers and explosives. It is known to be a natural carcinogen."
+	color = COLOR_GRAY
+	reagent_state = GAS
+
+/datum/reagent/paraformaldehyde
+	name = "Paraformaldehyde"
+	description = "A polymerized form of formaldehyde, that is slowly formed in a cold aqueous solution."
+	color = "#E0E0E0"
+	reagent_state = SOLID
