@@ -477,8 +477,9 @@
 	var/obj/item/item = making.path
 	var/print_speed = clamp(initial(item.w_class), 2, 5) SECONDS
 	icon_state = "armylathe_n"
-	playsound(src, 'sound/machines/twobeep.ogg', 25)
+	playsound(src, 'sound/machines/print.ogg', 25)
 	sleep(print_speed)
+	playsound(src, 'sound/machines/print_off.ogg', 25)
 	icon_state = "armylathe"
 	currently_making_data = list()
 	SStgui.update_uis(src)
