@@ -493,7 +493,7 @@
 	if(!holder_atom)
 		return
 	var/list/seen = viewers(2, get_turf(holder_atom))
-	if(!is_open_container())
+	if(!CHECK_BITFIELD(reagent_flags, OPENCONTAINER))
 		for(var/mob/M in seen)
 			to_chat(M, span_notice("[icon2html(holder_atom, M)] Lid on [holder_atom] prevents fumes from spreading around itself."))
 		return
