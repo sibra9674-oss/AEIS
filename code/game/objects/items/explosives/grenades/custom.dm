@@ -31,8 +31,6 @@
 	)
 	/// Whether the casing can be toggled between different falloff modes
 	var/has_blast_wave_dampener = TRUE
-	/// Is it harmful (for the log)
-	var/harmful = TRUE
 
 /obj/item/explosive/grenade/custom/Initialize(mapload)
 	. = ..()
@@ -269,7 +267,7 @@
 	name = "metal-foam grenade"
 	desc = "Used for emergency sealing of air breaches."
 	assembly_stage = ASSEMBLY_LOCKED
-	harmful = FALSE
+	dangerous = FALSE //TGMC's own flag for "harmless" grenades (CM harmful = FALSE)
 	has_blast_wave_dampener = FALSE
 
 /obj/item/explosive/grenade/custom/metal_foam/Initialize(mapload)
