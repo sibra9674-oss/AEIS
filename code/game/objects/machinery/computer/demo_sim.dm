@@ -250,3 +250,11 @@ GLOBAL_LIST_EMPTY(simulator_cameras)
 	QDEL_IN(copy, 1 MINUTES)
 
 #undef GRID_CLEARING_SIZE
+
+/turf/open/floor/engine/simulator_center
+	color = "#AAAAAA"
+
+/area/simulation
+	name = "Simulated Reality"
+	icon_state = "green"
+	requires_power = FALSE
