@@ -102,7 +102,8 @@
 		if(!isigniter(det.a_left) && !isigniter(det.a_right))
 			to_chat(user, span_danger("Assembly must contain one igniter."))
 			return
-		if((!(det.a_left.type in allowed_sensors) && !isigniter(det.a_left)) || (!(det.a_right.type in allowed_sensors) && !isigniter(det.a_right)))
+		//is_type_in_list instead of the exact CM `.type in` check: the lathe prints /unsecured subtypes of the sensors
+		if((!is_type_in_list(det.a_left, allowed_sensors) && !isigniter(det.a_left)) || (!is_type_in_list(det.a_right, allowed_sensors) && !isigniter(det.a_right)))
 			to_chat(user, span_danger("Assembly contains a sensor that is incompatible with this type of casing."))
 			return
 		if(!user.transferItemToLoc(det, src))
