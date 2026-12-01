@@ -58,3 +58,19 @@
 	name = "Octogen"
 	required_reagents = list(/datum/reagent/hexamine = 1, /datum/reagent/toxin/acid/polyacid = 1, /datum/reagent/paraformaldehyde = 1, /datum/reagent/ammonium_nitrate = 1)
 	results = list(/datum/reagent/octogen = 2)
+
+/datum/chemical_reaction/thermite
+	name = "Thermite"
+	required_reagents = list(/datum/reagent/aluminum = 1, /datum/reagent/iron = 1, /datum/reagent/oxygen = 1)
+	results = list(/datum/reagent/thermite = 3)
+
+/// CM chemfire: napalm is a real reagent now and the new mixture burns when triggered; replaces the old instant TGMC napalm reaction
+/datum/chemical_reaction/ordnance_explosive/napalm
+	name = "Napalm"
+	required_reagents = list(/datum/reagent/aluminum = 1, /datum/reagent/toxin/phoron = 1, /datum/reagent/toxin/acid = 1)
+	results = list(/datum/reagent/napalm = 1)
+
+/datum/chemical_reaction/ordnance_explosive/chlorinetrifluoride
+	name = "Chlorine Trifluoride"
+	required_reagents = list(/datum/reagent/fluorine = 3, /datum/reagent/chlorine = 1)
+	results = list(/datum/reagent/chlorinetrifluoride = 3)

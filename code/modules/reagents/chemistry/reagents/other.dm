@@ -175,6 +175,8 @@
 	L.set_drowsyness(max(L.drowsyness, 30))
 
 /datum/reagent/oxygen
+	burncolor = "#58daff"
+	burncolormod = 2
 	chemfiresupp = TRUE
 	intensitymod = 0.75
 	radiusmod = -0.08
@@ -188,6 +190,8 @@
 	custom_metabolism = REAGENTS_METABOLISM * 0.05
 
 /datum/reagent/copper
+	burncolor = "#78be5a"
+	burncolormod = 4
 	chemfiresupp = TRUE
 	name = "Copper"
 	description = "A highly ductile metal."
@@ -206,6 +210,8 @@
 	custom_metabolism = REAGENTS_METABOLISM * 0.05
 
 /datum/reagent/hydrogen
+	burncolor = "#b6f8ff"
+	burncolormod = 2
 	chemfiresupp = TRUE
 	durationmod = -0.5
 	radiusmod = 0.2
@@ -253,6 +259,8 @@
 	taste_description = "rotten eggs"
 
 /datum/reagent/carbon
+	burncolor = "#ffd700"
+	burncolormod = 3
 	chemfiresupp = TRUE
 	durationmod = 1
 	name = "Carbon"
@@ -320,6 +328,8 @@
 	custom_metabolism = REAGENTS_METABOLISM * 0.05
 
 /datum/reagent/phosphorus
+	burncolor = "#ffdba4"
+	burncolormod = 5
 	chemfiresupp = TRUE
 	intensitymod = 1
 	durationmod = 0.1
@@ -331,6 +341,8 @@
 	taste_description = "vinegar"
 
 /datum/reagent/lithium
+	burncolor = "#ff356f"
+	burncolormod = 5
 	chemfiresupp = TRUE
 	intensitymod = 0.15
 	properties = list(PROPERTY_OXIDIZING = 1)
@@ -454,6 +466,7 @@
 	taste_multi = 0
 
 /datum/reagent/fuel
+	burncolor = "#660000"
 	chemfiresupp = TRUE
 	intensityfire = 10 //CM BURN_LEVEL_TIER_1, the define does not exist here
 	durationfire = 10 //CM BURN_TIME_TIER_1

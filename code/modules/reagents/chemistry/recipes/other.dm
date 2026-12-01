@@ -233,14 +233,6 @@
 
 
 //Explosives and pyrotechnics
-/datum/chemical_reaction/napalm
-	name = "Napalm"
-	required_reagents = list(/datum/reagent/aluminum = 1, /datum/reagent/toxin/phoron = 2, /datum/reagent/toxin/acid = 1 )
-
-/datum/chemical_reaction/napalm/on_reaction(datum/reagents/holder, created_volume, radius)
-	radius = round(sqrt(created_volume * 0.15)) //allows a nice, healthy 3-tile fire if using 2 120u beakers fully filled up.
-	flame_radius(radius, get_turf(holder.get_holder()))
-
 /datum/chemical_reaction/wpsmoke
 	name = "White Phosphorous smoke"
 	required_reagents = list(/datum/reagent/phosphorus = 2, /datum/reagent/silicon = 1, /datum/reagent/chlorine = 1)

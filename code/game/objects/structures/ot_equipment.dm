@@ -162,6 +162,8 @@
 
 //Methane did not exist as a reagent in this build
 /datum/reagent/methane
+	burncolor = "#00a5ff"
+	burncolormod = 1.5
 	chemfiresupp = TRUE
 	explosive = TRUE
 	power = 0.15

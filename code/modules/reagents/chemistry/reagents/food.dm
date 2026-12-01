@@ -237,6 +237,8 @@
 	return ..()
 
 /datum/reagent/consumable/sodiumchloride
+	burncolor = "#ffff00"
+	burncolormod = 2
 	chemfiresupp = TRUE
 	intensitymod = 0.1
 	name = "Table Salt"

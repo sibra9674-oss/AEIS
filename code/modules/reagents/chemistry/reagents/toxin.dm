@@ -58,6 +58,8 @@
 	return ..()
 
 /datum/reagent/toxin/phoron
+	burncolor = "#e01e1e"
+	burncolormod = 3
 	chemfiresupp = TRUE
 	intensitymod = 0.4
 	durationmod = -0.8
@@ -268,6 +270,8 @@
 	L.apply_damages(0, 0, 0, 2)
 
 /datum/reagent/toxin/potassium_chloride
+	burncolor = "#a020f0"
+	burncolormod = 5
 	chemfiresupp = TRUE
 	intensitymod = 0.1
 	name = "Potassium Chloride"

@@ -23,6 +23,9 @@
 	var/intensitymod = 0
 	var/durationmod = 0
 	var/radiusmod = 0
+	/// Colour of the flame this reagent gives (CM burncolor), mixed with burncolormod as the weight
+	var/burncolor = "#f88818"
+	var/burncolormod = 1
 	/// Fire from this reagent ignores armour when enough of it is present
 	var/fire_penetrating = FALSE
 
@@ -103,7 +106,8 @@
 	if(ex_power > 0)
 		explode(sourceturf, ex_power, ex_falloff, ex_falloff_shape, dir, shrapnel_spread)
 	if(intensity > 0)
-		combust(sourceturf, radius, intensity, duration, smokerad, fire_pen)
+		var/firecolor = mix_burn_colors(supplements)
+		combust(sourceturf, radius, intensity, duration, smokerad, fire_pen, firecolor)
 	if(exploded && sourceturf)
 		sourceturf.chemexploded = TRUE // to prevent grenade stacking
 		addtimer(CALLBACK(sourceturf, TYPE_PROC_REF(/turf, reset_chemexploded)), 2 SECONDS)
@@ -151,7 +155,7 @@
 
 	return exploded
 
-/datum/reagents/proc/combust(turf/sourceturf, radius, intensity, duration, smokerad, fire_pen)
+/datum/reagents/proc/combust(turf/sourceturf, radius, intensity, duration, smokerad, fire_pen, firecolor)
 	if(!sourceturf)
 		return
 	if(sourceturf.chemexploded)
@@ -172,8 +176,45 @@
 
 	var/atom/source_atom = source_mob?.resolve()
 	log_game("Chemical fire (intensity [intensity], duration [duration], radius [radius]) at [AREACOORD(sourceturf)], made by [source_atom ? key_name(source_atom) : "unknown"].")
-	flame_radius(radius, sourceturf, intensity, duration)
+	flame_radius(radius, sourceturf, intensity, duration, colour = firecolor || FLAME_COLOR_RED)
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(playsound), sourceturf, 'sound/weapons/guns/fire/flamethrower1.ogg', 25, 1), 0.5 SECONDS)
+
+/// Ported from CM Chemistry-Colours.dm: weighted mix of one colour channel
+/proc/mixOneColor(list/weight, list/color)
+	if(!weight || !color || length(weight) != length(color))
+		return 0
+	var/contents = length(weight)
+	var/i
+	//normalize weights
+	var/listsum = 0
+	for(i in 1 to contents)
+		listsum += weight[i]
+	for(i in 1 to contents)
+		weight[i] /= listsum
+	//mix the channel
+	var/mixedcolor = 0
+	for(i in 1 to contents)
+		mixedcolor += weight[i] * color[i]
+	return clamp(mixedcolor, 0, 255)
+
+/// Ported from CM Chemistry-Colours.dm: flame colour of a mixture, weighted by volume * burncolormod
+/proc/mix_burn_colors(list/reagent_list)
+	var/contents = length(reagent_list)
+	var/list/weight = new /list(contents)
+	var/list/redcolor = new /list(contents)
+	var/list/greencolor = new /list(contents)
+	var/list/bluecolor = new /list(contents)
+	for(var/i in 1 to contents)
+		var/datum/reagent/re = reagent_list[i]
+		weight[i] = max(re.volume, 1) * re.burncolormod
+		var/hue = re.burncolor
+		if(length(hue) != 7)
+			return 0
+		var/list/color_list = rgb2num(hue)
+		redcolor[i] = color_list[1]
+		greencolor[i] = color_list[2]
+		bluecolor[i] = color_list[3]
+	return rgb(mixOneColor(weight, redcolor), mixOneColor(weight, greencolor), mixOneColor(weight, bluecolor))
 
 /// Ported from CM: swaps the listed reagents for a result, only if all of them are present in full
 /datum/reagents/proc/replace_with(list/replacing, result, amount)
