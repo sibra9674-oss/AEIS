@@ -502,7 +502,7 @@
 	var/turf/location = get_turf(holder_atom)
 	playsound(location, 'sound/effects/bubbles.ogg', 15, TRUE)
 	var/datum/effect_system/smoke_spread/chem/smoke_reaction = new
-	smoke_reaction.set_up(src, max(1, rand(3, 8)), location)
+	smoke_reaction.set_up(src, max(1, round(rand(3, 8) * 0.3)), location) //CM: range = n * 0.3, TGMC's chem smoke takes the range directly
 	playsound(location, 'sound/effects/smoke.ogg', 25, TRUE)
 	INVOKE_ASYNC(smoke_reaction, TYPE_PROC_REF(/datum/effect_system/smoke_spread/chem, start))
 
