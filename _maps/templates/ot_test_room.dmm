@@ -73,7 +73,7 @@
 /obj/effect/landmark/start/job/ordnance_tech,
 /turf/open/floor/iron,
 /area/testroom)
-"5" = (
+"S" = (
 /obj/machinery/computer/demo_sim,
 /turf/open/floor/iron,
 /area/testroom)
@@ -175,7 +175,7 @@ D
 m
 l
 m
-5
+S
 a
 "}
 (9,1,1) = {"
