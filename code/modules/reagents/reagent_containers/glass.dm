@@ -171,30 +171,24 @@
 
 /obj/item/reagent_containers/glass/beaker/silver/update_overlays()
 	. = ..() //called for the must_call_parent rule
-	. = list() //the parent fill/lid use "beakersilver" states that do not exist, so own overlays below
-	if(reagents?.total_volume)
-		//like CM: always uses the large beaker fill icons
-		var/image/filling = image('icons/obj/reagentfillings.dmi', src, "beakerlarge10")
-		var/percent = round((reagents.total_volume / volume) * 100)
-		switch(percent)
-			if(0 to 9)
-				filling.icon_state = "beakerlarge-10"
-			if(10 to 24)
-				filling.icon_state = "beakerlarge10"
-			if(25 to 49)
-				filling.icon_state = "beakerlarge25"
-			if(50 to 74)
-				filling.icon_state = "beakerlarge50"
-			if(75 to 79)
-				filling.icon_state = "beakerlarge75"
-			if(80 to 90)
-				filling.icon_state = "beakerlarge80"
-			if(91 to INFINITY)
-				filling.icon_state = "beakerlarge100"
-		filling.color = mix_color_from_reagents(reagents.reagent_list)
-		. += filling
-	if(!is_open_container())
-		. += image(icon, src, "lid_[initial(icon_state)]")
+	. = list() //CM catalyst beakers draw only their own filling (CM-sized fill icons, no lid), the parent overlays do not fit this sprite
+	if(!reagents?.total_volume)
+		return
+	var/image/filling = image('icons/obj/items/ot_beaker_fillings.dmi', src, "beakerlarge-20") //CM: any large catalyst beaker always uses the beakerlarge fill icons
+	var/percent = FLOOR((reagents.total_volume / volume) * 100, 1)
+	switch(percent)
+		if(1 to 20)
+			filling.icon_state = "beakerlarge-20"
+		if(21 to 40)
+			filling.icon_state = "beakerlarge-40"
+		if(41 to 60)
+			filling.icon_state = "beakerlarge-60"
+		if(61 to 80)
+			filling.icon_state = "beakerlarge-80"
+		if(81 to INFINITY)
+			filling.icon_state = "beakerlarge-100"
+	filling.color = mix_color_from_reagents(reagents.reagent_list)
+	. += filling
 
 /obj/item/reagent_containers/glass/beaker/noreact
 	name = "cryostasis beaker"
