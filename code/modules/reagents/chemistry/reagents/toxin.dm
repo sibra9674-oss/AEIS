@@ -58,6 +58,10 @@
 	return ..()
 
 /datum/reagent/toxin/phoron
+	chemfiresupp = TRUE
+	intensitymod = 0.4
+	durationmod = -0.8
+	radiusmod = 0.05
 	name = "Phoron"
 	description = "Phoron in its liquid form."
 	color = COLOR_TOXIN_PHORON
@@ -264,6 +268,8 @@
 	L.apply_damages(0, 0, 0, 2)
 
 /datum/reagent/toxin/potassium_chloride
+	chemfiresupp = TRUE
+	intensitymod = 0.1
 	name = "Potassium Chloride"
 	description = "A delicious salt that stops the heart when injected into cardiac muscle."
 	reagent_state = SOLID

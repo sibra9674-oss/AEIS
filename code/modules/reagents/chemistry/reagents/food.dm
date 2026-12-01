@@ -237,6 +237,8 @@
 	return ..()
 
 /datum/reagent/consumable/sodiumchloride
+	chemfiresupp = TRUE
+	intensitymod = 0.1
 	name = "Table Salt"
 	description = "A salt made of sodium chloride. Commonly used to season food."
 	color = "#FFFFFF" // rgb: 255,255,255

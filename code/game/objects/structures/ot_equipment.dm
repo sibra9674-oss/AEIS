@@ -162,6 +162,9 @@
 
 //Methane did not exist as a reagent in this build
 /datum/reagent/methane
+	chemfiresupp = TRUE
+	explosive = TRUE
+	power = 0.15
 	properties = list(PROPERTY_FLOWING = 3, PROPERTY_VISCOUS = 3, PROPERTY_FUELING = 2)
 	name = "Methane"
 	description = "A colorless, odorless, highly flammable gas."
