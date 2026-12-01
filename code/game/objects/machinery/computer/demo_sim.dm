@@ -258,3 +258,4 @@ GLOBAL_LIST_EMPTY(simulator_cameras)
 	name = "Simulated Reality"
 	icon_state = "green"
 	requires_power = FALSE
+	base_lighting_alpha = 255
