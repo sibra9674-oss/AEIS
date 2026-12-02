@@ -214,10 +214,10 @@
 	update_icon()
 
 /// A signaller sets it off remotely, the other sensors pulse the igniter
-/obj/item/explosive/plastique/custom/proc/receive_signal()
+/obj/item/explosive/plastique/custom/receive_signal()
 	if(!armed)
 		return
-	if(issignaller(detonator?.a_right) || issignaller(detonator?.a_left))
+	if(issignaler(detonator?.a_right) || issignaler(detonator?.a_left))
 		overlays += new /obj/effect/overlay/danger
 		addtimer(CALLBACK(src, PROC_REF(prime)), 3 SECONDS)
 		return
@@ -249,7 +249,7 @@
 	update_icon()
 	return TRUE
 
-/obj/item/explosive/plastique/custom/prime()
+/obj/item/explosive/plastique/custom/proc/prime()
 	if(!armed || !detonator)
 		return
 	overlays.Cut()
