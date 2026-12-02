@@ -235,6 +235,13 @@
 	resources = list("metal" = 187)
 	category = "Explosives"
 
+//CM item matter is 7500 metal + 2000 plastic; this lathe has no plastic yet, so only the metal part (2 sheets) is charged
+/datum/autolathe/recipe/ot_c4
+	name = "C4 Plastic Casing"
+	path = /obj/item/explosive/plastique/custom
+	resources = list("metal" = 200)
+	category = "Explosives"
+
 /datum/autolathe/recipe/ot_beaker
 	name = "Glass beaker"
 	path = /obj/item/reagent_containers/glass/beaker
