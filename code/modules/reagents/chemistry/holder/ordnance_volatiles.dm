@@ -52,6 +52,8 @@
 	var/shrapnel_spread = 360
 	/// Whether both explosions and shrapnels use directions
 	var/use_dir = FALSE
+	/// The angle a projectile (rocket) hit the target at, makes the shrapnel go that way (CM; turned into the nearest direction here)
+	var/hit_angle
 
 /turf
 	/// Prevents explosions stacking on the same turf (grenade stacking)
@@ -71,6 +73,7 @@
 	var/ex_falloff_shape = EXPLOSION_FALLOFF_SHAPE_LINEAR
 	var/dir = null
 	var/shrapnel_spread = 360
+	var/hit_angle
 	//For chemical fire
 	var/radius = 0
 	var/intensity = 0
@@ -96,6 +99,7 @@
 		var/obj/item/explosive/E = holder_atom
 		ex_falloff_shape = E.falloff_mode
 		shrapnel_spread = E.shrapnel_spread
+		hit_angle = E.hit_angle
 		if(E.use_dir)
 			dir = E.dir
 
@@ -104,7 +108,7 @@
 	intensity = floor(intensity)
 	duration = floor(duration)
 	if(ex_power > 0)
-		explode(sourceturf, ex_power, ex_falloff, ex_falloff_shape, dir, shrapnel_spread)
+		explode(sourceturf, ex_power, ex_falloff, ex_falloff_shape, dir, shrapnel_spread, hit_angle)
 	if(intensity > 0)
 		var/firecolor = mix_burn_colors(supplements)
 		combust(sourceturf, radius, intensity, duration, smokerad, fire_pen, firecolor)
@@ -115,7 +119,7 @@
 	trigger_volatiles = FALSE
 	return exploded
 
-/datum/reagents/proc/explode(turf/sourceturf, ex_power, ex_falloff, ex_falloff_shape, dir, shrapnel_angle)
+/datum/reagents/proc/explode(turf/sourceturf, ex_power, ex_falloff, ex_falloff_shape, dir, shrapnel_angle, hit_angle)
 	if(!sourceturf)
 		return
 	if(sourceturf.chemexploded)
@@ -145,7 +149,7 @@
 			ex_falloff = EXPLOSION_MIN_FALLOFF
 
 		log_game("Chemical explosion (power [ex_power], falloff [ex_falloff]) at [AREACOORD(sourceturf)], made by [source_atom ? key_name(source_atom) : "unknown"].")
-		create_shrapnel(sourceturf, shards, dir, shrapnel_angle, shard_type)
+		create_shrapnel(sourceturf, shards, isnum(hit_angle) ? angle2dir(hit_angle) : dir, shrapnel_angle, shard_type)
 		if((istype(holder_atom, /obj/item/explosive/plastique) || istype(holder_atom, /obj/item/explosive/grenade)) && (ismob(holder_atom.loc) || isstructure(holder_atom.loc)))
 			addtimer(CALLBACK(holder_atom.loc, TYPE_PROC_REF(/atom, ex_act), ex_power), 0.2 SECONDS)
 			ex_power = ex_power / 2

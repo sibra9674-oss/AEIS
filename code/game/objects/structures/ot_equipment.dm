@@ -242,6 +242,19 @@
 	resources = list("metal" = 100)
 	category = "Explosives"
 
+//CM item matter 7500 metal (tube) and 11250 metal (warhead)
+/datum/autolathe/recipe/ot_rocket_tube
+	name = "84mm Rocket Tube"
+	path = /obj/item/ammo_magazine/rocket/custom
+	resources = list("metal" = 200)
+	category = "Explosives"
+
+/datum/autolathe/recipe/ot_rocket_warhead
+	name = "84mm Rocket Warhead"
+	path = /obj/item/explosive/warhead/rocket
+	resources = list("metal" = 300)
+	category = "Explosives"
+
 //CM item matter is 7500 metal + 2000 plastic; this lathe has no plastic yet, so only the metal part (2 sheets) is charged
 /datum/autolathe/recipe/ot_c4
 	name = "C4 Plastic Casing"
