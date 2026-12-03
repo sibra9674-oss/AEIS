@@ -235,6 +235,13 @@
 	resources = list("metal" = 187)
 	category = "Explosives"
 
+//CM item matter 3750 metal = 100 units here
+/datum/autolathe/recipe/ot_mine
+	name = "M20 Mine Casing"
+	path = /obj/item/explosive/mine/custom
+	resources = list("metal" = 100)
+	category = "Explosives"
+
 //CM item matter is 7500 metal + 2000 plastic; this lathe has no plastic yet, so only the metal part (2 sheets) is charged
 /datum/autolathe/recipe/ot_c4
 	name = "C4 Plastic Casing"
