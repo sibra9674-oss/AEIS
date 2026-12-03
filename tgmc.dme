@@ -1205,6 +1205,7 @@
 #include "code\game\objects\machinery\artillery\mortar_double.dm"
 #include "code\game\objects\machinery\artillery\mortar_knee.dm"
 #include "code\game\objects\machinery\artillery\shell.dm"
+#include "code\game\objects\machinery\artillery\shell_custom.dm"
 #include "code\game\objects\machinery\bots\bots.dm"
 #include "code\game\objects\machinery\bots\cleanbot.dm"
 #include "code\game\objects\machinery\bots\roomba.dm"

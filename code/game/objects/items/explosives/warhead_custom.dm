@@ -1,7 +1,7 @@
 //Custom rocket warhead, ported from CM-SS13 (warhead.dm /obj/item/explosive/warhead/rocket + explosive.dm customizable casing).
 //Same as the other custom casings the logic is written on the type itself. Only a detonator is needed (no sensors), the rocket fires it.
 //Adaptations: hit_angle from the rocket turns into the nearest direction for the shrapnel cone.
-//Not ported: the 80mm mortar warheads (+ camera), they belong to the mortar shells.
+//Also holds the 80mm mortar warhead; the camera warhead is not ported (the TGMC mortar has its own impact camera).
 
 /obj/item/explosive/warhead
 	name = "warhead"
@@ -27,6 +27,17 @@
 	reaction_limits = list("max_ex_power" = 220, "base_ex_falloff" = 160, "max_ex_shards" = 80,
 							"max_fire_rad" = 4, "max_fire_int" = 45, "max_fire_dur" = 48,
 							"min_fire_rad" = 2, "min_fire_int" = 4, "min_fire_dur" = 5
+	)
+
+/obj/item/explosive/warhead/mortar
+	name = "80mm mortar warhead"
+	desc = "A custom warhead meant for 80mm mortar shells."
+	icon = 'icons/obj/items/ot_warhead_mortar.dmi'
+	icon_state = "warhead_mortar"
+	max_container_volume = 240
+	reaction_limits = list("max_ex_power" = 360, "base_ex_falloff" = 130, "max_ex_shards" = 200,
+							"max_fire_rad" = 8, "max_fire_int" = 45, "max_fire_dur" = 48,
+							"min_fire_rad" = 3, "min_fire_int" = 5, "min_fire_dur" = 5
 	)
 
 /obj/item/explosive/warhead/Initialize(mapload)

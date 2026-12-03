@@ -255,6 +255,19 @@
 	resources = list("metal" = 300)
 	category = "Explosives"
 
+//CM item matter 18750 metal (shell) and 11250 metal (warhead)
+/datum/autolathe/recipe/ot_mortar_shell
+	name = "80mm Custom Mortar Shell"
+	path = /obj/item/mortal_shell/custom
+	resources = list("metal" = 500)
+	category = "Explosives"
+
+/datum/autolathe/recipe/ot_mortar_warhead
+	name = "80mm Mortar Warhead"
+	path = /obj/item/explosive/warhead/mortar
+	resources = list("metal" = 300)
+	category = "Explosives"
+
 //CM item matter is 7500 metal + 2000 plastic; this lathe has no plastic yet, so only the metal part (2 sheets) is charged
 /datum/autolathe/recipe/ot_c4
 	name = "C4 Plastic Casing"
