@@ -331,7 +331,6 @@
 	name = "\improper M40-F flare grenade"
 	desc = "Chemical flare in a grenade form, designed for compatibility with most standard issue launchers."
 	assembly_stage = ASSEMBLY_LOCKED
-	dangerous = FALSE
 	has_blast_wave_dampener = FALSE
 
 /obj/item/explosive/grenade/custom/flare/Initialize(mapload)
@@ -346,7 +345,6 @@
 	name = "\improper M15-F flare grenade"
 	desc = "Chemical flare in a grenade form, expanded variant. The casing is too large to fit most launchers."
 	assembly_stage = ASSEMBLY_LOCKED
-	dangerous = FALSE
 	has_blast_wave_dampener = FALSE
 
 /obj/item/explosive/grenade/custom/large/flare/Initialize(mapload)
