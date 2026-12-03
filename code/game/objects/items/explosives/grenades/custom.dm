@@ -324,3 +324,69 @@
 	add_container(new /obj/item/reagent_containers/glass/beaker(src), list(/datum/reagent/octogen = 10, /datum/reagent/iron = 10, /datum/reagent/consumable/ethanol = 30, /datum/reagent/toxin/phoron = 10))
 	make_detonator(2)
 	update_icon()
+
+//Ready made flare / cleaner / teargas variants ported from CM chem_grenade.dm
+//Not ported: the faction clash replacement of the teargas by a flashbang
+/obj/item/explosive/grenade/custom/flare
+	name = "\improper M40-F flare grenade"
+	desc = "Chemical flare in a grenade form, designed for compatibility with most standard issue launchers."
+	assembly_stage = ASSEMBLY_LOCKED
+	dangerous = FALSE
+	has_blast_wave_dampener = FALSE
+
+/obj/item/explosive/grenade/custom/flare/Initialize(mapload)
+	. = ..()
+	add_container(new /obj/item/reagent_containers/glass/beaker/vial(src), list(/datum/reagent/aluminum = 30))
+	add_container(new /obj/item/reagent_containers/glass/beaker/vial(src), list(/datum/reagent/potassium = 30))
+	add_container(new /obj/item/reagent_containers/glass/beaker/vial(src), list(/datum/reagent/sulfur = 30))
+	make_detonator()
+	update_icon()
+
+/obj/item/explosive/grenade/custom/large/flare
+	name = "\improper M15-F flare grenade"
+	desc = "Chemical flare in a grenade form, expanded variant. The casing is too large to fit most launchers."
+	assembly_stage = ASSEMBLY_LOCKED
+	dangerous = FALSE
+	has_blast_wave_dampener = FALSE
+
+/obj/item/explosive/grenade/custom/large/flare/Initialize(mapload)
+	. = ..()
+	add_container(new /obj/item/reagent_containers/glass/beaker(src), list(/datum/reagent/aluminum = 60))
+	add_container(new /obj/item/reagent_containers/glass/beaker(src), list(/datum/reagent/potassium = 60))
+	add_container(new /obj/item/reagent_containers/glass/beaker(src), list(/datum/reagent/sulfur = 60))
+	make_detonator()
+	update_icon()
+
+/obj/item/explosive/grenade/custom/cleaner
+	name = "cleaner grenade"
+	desc = "BLAM!-brand foaming space cleaner. In a special applicator for rapid cleaning of wide areas."
+	assembly_stage = ASSEMBLY_LOCKED
+	dangerous = FALSE
+	has_blast_wave_dampener = FALSE
+
+/obj/item/explosive/grenade/custom/cleaner/Initialize(mapload)
+	. = ..()
+	add_container(new /obj/item/reagent_containers/glass/beaker(src), list(/datum/reagent/fluorosurfactant = 40))
+	add_container(new /obj/item/reagent_containers/glass/beaker(src), list(/datum/reagent/water = 40, /datum/reagent/space_cleaner = 10))
+	make_detonator()
+	update_icon()
+
+/obj/item/explosive/grenade/custom/teargas
+	name = "\improper M66 teargas grenade"
+	desc = "Tear gas grenade used for nonlethal riot control. Please wear adequate gas protection."
+	assembly_stage = ASSEMBLY_LOCKED
+	dangerous = FALSE
+	has_blast_wave_dampener = FALSE
+
+/obj/item/explosive/grenade/custom/teargas/Initialize(mapload)
+	. = ..()
+	add_container(new /obj/item/reagent_containers/glass/beaker(src), list(/datum/reagent/consumable/capsaicin/condensed = 25, /datum/reagent/potassium = 25))
+	add_container(new /obj/item/reagent_containers/glass/beaker(src), list(/datum/reagent/phosphorus = 25, /datum/reagent/consumable/sugar = 25))
+	make_detonator(4) //~4 second timer
+	update_icon()
+
+/obj/item/explosive/grenade/custom/teargas/attack_self(mob/user)
+	if(user.skills.getRating(SKILL_POLICE) < SKILL_POLICE_MP)
+		to_chat(user, span_warning("You don't seem to know how to use [src]..."))
+		return
+	return ..()
