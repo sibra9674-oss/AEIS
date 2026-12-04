@@ -1193,7 +1193,7 @@ If you require any help, use <b>mentorhelp</b> to ask mentors about what you're 
 		<b>Duty</b>: Maintain the integrity of the TGMC weapons, munitions and equipment. Prepare custom ordnance for the marines and help the Pilot Officer reload the dropships.
 	"}
 	job_desc = "Следите за исправностью оружия, боеприпасов и снаряжения корпуса. Готовьте кастомные боеприпасы для морпехов и помогайте пилоту заряжать десантный корабль."
-	minimap_icon = "st"
+	minimap_icon = "ot"
 
 /datum/job/terragov/requisitions/ordnance_tech/after_spawn(mob/living/carbon/new_mob, mob/user, latejoin = FALSE)
 	. = ..()
