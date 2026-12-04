@@ -2,6 +2,10 @@
 //In CM the customization logic sits on /obj/item/explosive; here it lives on the custom grenade type itself so the stock TGMC explosives are untouched.
 //Adaptations: TGMC assembly holder API (master / a_left / a_right), TGMC skills, typepath reagents, explosion and fire from ordnance_volatiles.dm.
 
+//Assembly stages of a casing:
+//EMPTY    - nothing inside, can be filled
+//UNLOCKED - parts are inside but can still be taken out (attack_self) or added
+//LOCKED   - screwed shut, can be armed and thrown; only a screwdriver reopens it
 #define ASSEMBLY_EMPTY 0
 #define ASSEMBLY_UNLOCKED 1
 #define ASSEMBLY_LOCKED 2
@@ -16,15 +20,20 @@
 	force = 2
 	dangerous = TRUE
 	overlay_type = null
+	/// Mob that locked/armed the grenade, blamed in the logs when it goes off
 	var/creator
 	/// The assembly (igniter + sensor) that sets the grenade off
 	var/obj/item/assembly_holder/detonator
+	/// Beakers/bottles with the reagents, all mixed together at detonation
 	var/list/obj/containers = list()
 	var/list/allowed_sensors = list(/obj/item/assembly/timer)
 	var/list/allowed_containers = list(/obj/item/reagent_containers/glass/beaker, /obj/item/reagent_containers/glass/bottle)
+	/// Total capacity (sum of container maximum_volume) the casing can hold
 	var/max_container_volume = 120
 	var/current_container_volume = 0
 	var/assembly_stage = ASSEMBLY_EMPTY
+	/// Caps copied into the reagent holder in Initialize: they limit how strong the explosion / fire from this casing can get.
+	/// Keys are the var names on /datum/reagents (see ordnance_volatiles.dm)
 	var/list/reaction_limits = list("max_ex_power" = 180, "base_ex_falloff" = 80, "max_ex_shards" = 40,
 									"max_fire_rad" = 5, "max_fire_int" = 25, "max_fire_dur" = 24,
 									"min_fire_rad" = 1, "min_fire_int" = 3, "min_fire_dur" = 3
@@ -97,6 +106,7 @@
 		if(detonator)
 			to_chat(user, span_danger("This casing already has a detonator."))
 			return
+		//the assembly must have an igniter on one side; the other side is a sensor (timer for the stock casings)
 		if(!isigniter(det.a_left) && !isigniter(det.a_right))
 			to_chat(user, span_danger("Assembly must contain one igniter."))
 			return
@@ -160,10 +170,11 @@
 /obj/item/explosive/grenade/custom/proc/activate_sensors()
 	if(!detonator || assembly_stage < ASSEMBLY_LOCKED)
 		return
-	if(!isigniter(detonator.a_right) && !istype(detonator.a_right, /obj/item/assembly/signaler))
-		detonator.a_right.activate()
-	if(!isigniter(detonator.a_left) && !istype(detonator.a_left, /obj/item/assembly/signaler))
-		detonator.a_left.activate()
+	//the igniter is passive and signalers are armed separately, so only the other part gets started
+	for(var/obj/item/assembly/part in list(detonator.a_left, detonator.a_right))
+		if(isigniter(part) || istype(part, /obj/item/assembly/signaler))
+			continue
+		part.activate()
 
 /obj/item/explosive/grenade/custom/activate(mob/user)
 	if(active)
@@ -201,15 +212,17 @@
 		return
 
 	playsound(loc, 'sound/effects/bamf.ogg', 50, TRUE)
-	var/reagent_list_text = ""
-	for(var/obj/item/reagent_containers/glass/G in containers)
-		for(var/datum/reagent/R in G.reagents.reagent_list)
-			reagent_list_text += " [R.volume] [R.name], "
 	var/mob/cause_mob = creator
 	if(ismob(cause_mob))
+		//the reagent list is only needed for the log, so only build it when there is someone to blame
+		var/reagent_list_text = ""
+		for(var/obj/item/reagent_containers/glass/G in containers)
+			for(var/datum/reagent/R in G.reagents.reagent_list)
+				reagent_list_text += " [R.volume] [R.name], "
 		reagents.source_mob = WEAKREF(cause_mob)
 		log_game("[key_name(cause_mob)] detonated a custom grenade (REAGENTS: [reagent_list_text]) at [AREACOORD(src)]")
 
+	//mix every container into the grenade's own holder; handle_volatiles then reacts / explodes / burns the mixture
 	for(var/obj/item/reagent_containers/glass/G in containers)
 		G.reagents.trans_to(src, G.reagents.total_volume)
 	reagents.handle_volatiles()

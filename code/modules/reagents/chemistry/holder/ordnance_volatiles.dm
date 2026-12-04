@@ -5,9 +5,13 @@
 //- not ported yet: incendiary/hornet/neuro shrapnel (no such ammo in TGMC) and star/irregular flame shapes
 //Reagents take part when they set the vars below (in CM those are set by chemical properties).
 
+/// Units of a fire_penetrating reagent needed for the fire to ignore armour
 #define CHEM_FIRE_PENETRATION_THRESHOLD 10
+/// Units of phosphorus per tile of white smoke radius
 #define CHEM_FIRE_PHOSPHORUS_PER_RADIUS 10
+/// Lowest falloff an explosion may get, keeps huge charges from covering the whole map
 #define EXPLOSION_MIN_FALLOFF 25
+/// Shards every chemical explosion throws even without iron ("explosions are messy")
 #define EXPLOSION_BASE_SHARDS 4
 
 /datum/reagent
@@ -62,6 +66,12 @@
 /turf/proc/reset_chemexploded()
 	chemexploded = FALSE
 
+/**
+ * Entry point: reacts the contents as an explosion and/or a fire.
+ * Explosion power, falloff and fire stats are sums over the reagents (volume * per-unit value),
+ * then clamped by the limits set by the casing (max_ex_power, max_fire_rad, ...).
+ * Returns TRUE when the contents were used up.
+ */
 /datum/reagents/proc/handle_volatiles()
 	var/atom/holder_atom = get_holder()
 	if(isliving(holder_atom))
@@ -81,7 +91,7 @@
 	var/smokerad = 0
 	var/fire_pen = FALSE
 
-	var/list/supplements = list()
+	var/list/supplements = list() //fire reagents, their burncolor decides the flame colour
 	for(var/datum/reagent/R in reagent_list)
 		if(R.explosive)
 			ex_power += R.volume * R.power
@@ -103,7 +113,7 @@
 		if(E.use_dir)
 			dir = E.dir
 
-	//only integers please
+	//the fire datums want whole numbers
 	radius = floor(radius)
 	intensity = floor(intensity)
 	duration = floor(duration)
@@ -119,6 +129,7 @@
 	trigger_volatiles = FALSE
 	return exploded
 
+/// Throws shrapnel and queues the cell_explosion. Iron in the mix adds one shard per unit.
 /datum/reagents/proc/explode(turf/sourceturf, ex_power, ex_falloff, ex_falloff_shape, dir, shrapnel_angle, hit_angle)
 	if(!sourceturf)
 		return
@@ -159,6 +170,7 @@
 
 	return exploded
 
+/// Makes the smoke (phosphorus) and the fire; radius / intensity / duration are clamped to the casing limits.
 /datum/reagents/proc/combust(turf/sourceturf, radius, intensity, duration, smokerad, fire_pen, firecolor)
 	if(!sourceturf)
 		return
@@ -183,42 +195,25 @@
 	flame_radius(radius, sourceturf, intensity, duration, colour = firecolor || FLAME_COLOR_RED)
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(playsound), sourceturf, 'sound/weapons/guns/fire/flamethrower1.ogg', 25, 1), 0.5 SECONDS)
 
-/// Ported from CM Chemistry-Colours.dm: weighted mix of one colour channel
-/proc/mixOneColor(list/weight, list/color)
-	if(!weight || !color || length(weight) != length(color))
-		return 0
-	var/contents = length(weight)
-	var/i
-	//normalize weights
-	var/listsum = 0
-	for(i in 1 to contents)
-		listsum += weight[i]
-	for(i in 1 to contents)
-		weight[i] /= listsum
-	//mix the channel
-	var/mixedcolor = 0
-	for(i in 1 to contents)
-		mixedcolor += weight[i] * color[i]
-	return clamp(mixedcolor, 0, 255)
-
-/// Ported from CM Chemistry-Colours.dm: flame colour of a mixture, weighted by volume * burncolormod
+/// Ported from CM Chemistry-Colours.dm: flame colour of a mixture, the average of the reagent burncolors weighted by volume * burncolormod.
+/// Returns 0 if a reagent has no valid #rrggbb colour (the caller falls back to red).
 /proc/mix_burn_colors(list/reagent_list)
-	var/contents = length(reagent_list)
-	var/list/weight = new /list(contents)
-	var/list/redcolor = new /list(contents)
-	var/list/greencolor = new /list(contents)
-	var/list/bluecolor = new /list(contents)
-	for(var/i in 1 to contents)
-		var/datum/reagent/re = reagent_list[i]
-		weight[i] = max(re.volume, 1) * re.burncolormod
-		var/hue = re.burncolor
-		if(length(hue) != 7)
+	var/total_weight = 0
+	var/red = 0
+	var/green = 0
+	var/blue = 0
+	for(var/datum/reagent/re as anything in reagent_list)
+		if(length(re.burncolor) != 7)
 			return 0
-		var/list/color_list = rgb2num(hue)
-		redcolor[i] = color_list[1]
-		greencolor[i] = color_list[2]
-		bluecolor[i] = color_list[3]
-	return rgb(mixOneColor(weight, redcolor), mixOneColor(weight, greencolor), mixOneColor(weight, bluecolor))
+		var/weight = max(re.volume, 1) * re.burncolormod
+		var/list/color_list = rgb2num(re.burncolor)
+		total_weight += weight
+		red += weight * color_list[1]
+		green += weight * color_list[2]
+		blue += weight * color_list[3]
+	if(total_weight <= 0)
+		return 0
+	return rgb(clamp(red / total_weight, 0, 255), clamp(green / total_weight, 0, 255), clamp(blue / total_weight, 0, 255))
 
 /// Ported from CM: swaps the listed reagents for a result, only if all of them are present in full
 /datum/reagents/proc/replace_with(list/replacing, result, amount)

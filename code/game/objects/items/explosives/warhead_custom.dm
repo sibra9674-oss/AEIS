@@ -40,6 +40,7 @@
 							"min_fire_rad" = 3, "min_fire_int" = 5, "min_fire_dur" = 5
 	)
 
+/// Warheads hold the chemistry only; the rocket / mortar shell that carries it calls prime() on impact
 /obj/item/explosive/warhead/Initialize(mapload)
 	. = ..()
 	create_reagents(1000)
@@ -54,6 +55,7 @@
 	QDEL_LIST(containers)
 	return ..()
 
+/// Shows the container/detonator count in the description
 /obj/item/explosive/warhead/proc/update_description()
 	desc = initial(desc) + "\n Contains [length(containers)] containers[detonator ? " and detonator" : ""]"
 
@@ -63,6 +65,7 @@
 	toggle_blast_dampener(user)
 	return TRUE
 
+/// Icon follows the assembly stage
 /obj/item/explosive/warhead/update_icon_state()
 	var/base = initial(icon_state)
 	switch(assembly_stage)
@@ -73,6 +76,7 @@
 		else
 			icon_state = base
 
+/// Unlocked: takes the detonator or containers back out
 /obj/item/explosive/warhead/attack_self(mob/user)
 	if(assembly_stage <= ASSEMBLY_UNLOCKED)
 		if(detonator)
@@ -88,6 +92,7 @@
 		update_description()
 		update_icon()
 
+/// Assembling the warhead: igniter detonator, screwdriver locks/unlocks, containers go in while unlocked
 /obj/item/explosive/warhead/attackby(obj/item/W, mob/user, params)
 	if(user.skills.getRating(SKILL_ENGINEER) < SKILL_ENGINEER_MASTER)
 		to_chat(user, span_warning("You do not know how to tinker with [name]."))
@@ -177,6 +182,7 @@
 		invisibility = INVISIBILITY_MAXIMUM
 		QDEL_IN(src, 5 SECONDS) //To make sure all reagents can work correctly before deleting the warhead.
 
+/// Verb wrapper so the blast dampener can be toggled from the Weapons tab
 /obj/item/explosive/warhead/proc/toggle_blast_dampener_verb()
 	set category = "Weapons"
 	set name = "Toggle Blast Wave Dampener"
@@ -185,6 +191,7 @@
 
 	toggle_blast_dampener(usr)
 
+/// Switches the blast falloff between linear (wide) and exponential (limited radius). Needs combat engineer skill
 /obj/item/explosive/warhead/proc/toggle_blast_dampener(mob/living/carbon/human/H)
 	if(!istype(H))
 		to_chat(usr, span_danger("This is beyond your understanding..."))

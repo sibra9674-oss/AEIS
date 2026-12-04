@@ -46,6 +46,7 @@
 	toggle_blast_dampener(user)
 	return TRUE
 
+/// Icon follows the assembly stage and whether the charge is planted
 /obj/item/explosive/plastique/custom/update_icon_state()
 	if(armed)
 		icon_state = (detonator && (istimer(detonator.a_left) || istimer(detonator.a_right))) ? "custom_plastic_explosive_active" : "custom_plastic_explosive_sensing"
@@ -58,6 +59,7 @@
 		else
 			icon_state = "custom_plastic_explosive"
 
+/// Unlocked: takes the detonator or containers back out. Locked: sets the timer / arms it like the stock plastique
 /obj/item/explosive/plastique/custom/attack_self(mob/user)
 	if(user.skills.getRating(SKILL_ENGINEER) < SKILL_ENGINEER_METAL)
 		to_chat(user, span_warning("You don't seem to know how to use [src]..."))
@@ -80,6 +82,7 @@
 	if(detonator && (istimer(detonator.a_left) || istimer(detonator.a_right)))
 		detonator.attack_self(user)
 
+/// Assembling the charge: detonator, screwdriver locks/unlocks, containers go in while unlocked. Needs master engineer skill like the grenade
 /obj/item/explosive/plastique/custom/attackby(obj/item/W, mob/user, params)
 	if(armed)
 		return ..()
@@ -149,6 +152,7 @@
 	if(!isigniter(detonator.a_left) && !issignaler(detonator.a_left))
 		detonator.a_left.activate()
 
+/// Plants the charge on a target (follows the TGMC plastique: vis_contents + pixel offset) and starts the sensors
 /obj/item/explosive/plastique/custom/afterattack(atom/target, mob/user, flag)
 	if(!flag)
 		return FALSE
@@ -223,6 +227,7 @@
 		return
 	prime()
 
+/// Defuses a planted charge with a multitool (same as the stock plastique)
 /obj/item/explosive/plastique/custom/multitool_act(mob/living/user, obj/item/I)
 	if(!armed)
 		return
@@ -249,6 +254,7 @@
 	update_icon()
 	return TRUE
 
+/// Mixes the containers and lets handle_volatiles blow it up; adds the CM extra blast on the planted target
 /obj/item/explosive/plastique/custom/proc/prime()
 	if(!armed || !detonator)
 		return
@@ -288,6 +294,7 @@
 		cell_explosion(target_turf, 60, 30, EXPLOSION_FALLOFF_SHAPE_LINEAR)
 		qdel(src)
 
+/// Verb wrapper so the blast dampener can be toggled from the Weapons tab
 /obj/item/explosive/plastique/custom/proc/toggle_blast_dampener_verb()
 	set category = "Weapons"
 	set name = "Toggle Blast Wave Dampener"
@@ -296,6 +303,7 @@
 
 	toggle_blast_dampener(usr)
 
+/// Switches the blast falloff between linear (wide) and exponential (limited radius). Needs combat engineer skill
 /obj/item/explosive/plastique/custom/proc/toggle_blast_dampener(mob/living/carbon/human/H)
 	if(!istype(H))
 		to_chat(usr, span_danger("This is beyond your understanding..."))

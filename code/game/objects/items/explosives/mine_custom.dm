@@ -39,6 +39,7 @@
 	QDEL_LIST(containers)
 	return ..()
 
+/// Shows the container/detonator count in the description
 /obj/item/explosive/mine/custom/proc/update_description()
 	desc = initial(desc) + "\n Contains [length(containers)] containers[detonator ? " and detonator" : ""]"
 
@@ -48,6 +49,7 @@
 	toggle_blast_dampener(user)
 	return TRUE
 
+/// Icon follows the assembly stage (empty / with parts / locked) and whether the mine is planted
 /obj/item/explosive/mine/custom/update_icon_state()
 	if(armed)
 		icon_state = "m20_custom_active"
@@ -60,6 +62,7 @@
 		else
 			icon_state = "m20_custom"
 
+/// Unlocked: takes the detonator or containers back out. Otherwise plants the mine like the stock one
 /obj/item/explosive/mine/custom/attack_self(mob/living/user)
 	if(armed)
 		return
@@ -79,6 +82,7 @@
 		return
 	return ..()
 
+/// Assembling the mine: detonator (igniters only), screwdriver locks/unlocks, containers go in while unlocked. Needs master engineer skill like the grenade
 /obj/item/explosive/mine/custom/attackby(obj/item/W, mob/user, params)
 	if(armed)
 		return ..()
@@ -139,6 +143,7 @@
 	else
 		return ..()
 
+/// Only a locked casing may be planted
 /obj/item/explosive/mine/custom/deploy_mine(mob/living/user, iff_sig)
 	if(assembly_stage < ASSEMBLY_LOCKED)
 		return
@@ -179,6 +184,7 @@
 	QDEL_NULL(tripwire)
 	update_icon()
 
+/// Verb wrapper so the blast dampener can be toggled from the Weapons tab
 /obj/item/explosive/mine/custom/proc/toggle_blast_dampener_verb()
 	set category = "Weapons"
 	set name = "Toggle Blast Wave Dampener"
@@ -187,6 +193,7 @@
 
 	toggle_blast_dampener(usr)
 
+/// Switches the blast falloff between linear (wide) and exponential (limited radius). Needs combat engineer skill
 /obj/item/explosive/mine/custom/proc/toggle_blast_dampener(mob/living/carbon/human/H)
 	if(!istype(H))
 		to_chat(usr, span_danger("This is beyond your understanding..."))
