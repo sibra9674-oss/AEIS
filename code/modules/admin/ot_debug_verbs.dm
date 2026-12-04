@@ -26,6 +26,7 @@ ADMIN_VERB(spawn_ot_debug_grenades, R_DEBUG, "OT Debug Grenades", "TEMPORARY: sp
 		"ANFO" = list(list(/datum/reagent/anfo = 80)),
 		"nitroglycerin" = list(list(/datum/reagent/nitroglycerin = 60)),
 		"cyclonite+ANFO mix" = list(list(/datum/reagent/cyclonite = 40, /datum/reagent/iron = 20), list(/datum/reagent/anfo = 40)),
+		"MAXCAP cyclonite 60 + ANFO 120" = list(list(/datum/reagent/cyclonite = 60), list(/datum/reagent/anfo = 120)),
 		"hexamine+fuel" = list(list(/datum/reagent/hexamine = 40, /datum/reagent/fuel = 40)),
 		"paraformaldehyde" = list(list(/datum/reagent/paraformaldehyde = 60)),
 		"formaldehyde+fuel" = list(list(/datum/reagent/formaldehyde = 40, /datum/reagent/fuel = 40)),
