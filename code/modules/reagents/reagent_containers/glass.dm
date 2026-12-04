@@ -268,7 +268,7 @@
 	worn_icon_state = "bucket"
 	w_class = WEIGHT_CLASS_NORMAL
 	amount_per_transfer_from_this = 20
-	possible_transfer_amounts = list(10,20,30,60,120)
+	possible_transfer_amounts = list(5,10,15,20,25,30,40,60,80,120)
 	volume = 120
 
 /obj/item/reagent_containers/glass/bucket/attackby(obj/item/I, mob/user, params)

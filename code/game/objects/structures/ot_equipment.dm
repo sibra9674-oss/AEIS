@@ -287,6 +287,12 @@
 	resources = list("glass" = 200)
 	category = "Glassware"
 
+/datum/autolathe/recipe/ot_bucket
+	name = "Bucket"
+	path = /obj/item/reagent_containers/glass/bucket
+	resources = list("metal" = 53) //CM: matter metal 2000 of 3750 per sheet
+	category = "Glassware"
+
 /datum/autolathe/recipe/ot_igniter
 	name = "Igniter"
 	path = /obj/item/assembly/igniter/unsecured
