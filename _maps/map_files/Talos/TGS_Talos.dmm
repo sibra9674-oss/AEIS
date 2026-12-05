@@ -40789,6 +40789,15 @@
 /obj/structure/reagent_dispensers/fueltank/ot_flammable/methane,
 /turf/open/floor/mainship/metal/full,
 /area/mainship/shipboard/ex_firing_range)
+"aaA" = (
+/obj/machinery/chem_master/industry_mixer,
+/turf/open/floor/mainship/red/full,
+/area/mainship/shipboard/ex_firing_range)
+"aaB" = (
+/obj/structure/table/mainship,
+/obj/machinery/reagentgrinder/industrial,
+/turf/open/floor/mainship/red/full,
+/area/mainship/shipboard/ex_firing_range)
 (1,1,1) = {"
 dBM
 dBM
@@ -79792,9 +79801,9 @@ kyi
 kyi
 kcH
 tGD
-aat
-aaq
-aao
+gSL
+aaB
+aaA
 aak
 aai
 aag
@@ -80049,7 +80058,7 @@ ley
 ley
 lhA
 mWC
-aau
+gSL
 teP
 teP
 teP
@@ -80306,7 +80315,7 @@ vtb
 vtb
 lhA
 mWC
-aav
+hLH
 cfm
 fIM
 cfm
@@ -80563,7 +80572,7 @@ fhn
 sDr
 tDY
 paI
-aaw
+azk
 bJb
 emC
 iAh
@@ -80820,7 +80829,7 @@ alg
 vtb
 lhA
 rAC
-aax
+oCG
 fzh
 uHE
 aal
@@ -81077,7 +81086,7 @@ vtb
 efv
 lhA
 mWC
-aay
+hLH
 aar
 gSL
 aam
@@ -81334,10 +81343,10 @@ uVE
 uVE
 jGw
 mWC
-aaz
-aas
+hLH
+gSL
 aap
-aan
+gSL
 nKJ
 aah
 aaf

@@ -293,6 +293,12 @@
 	resources = list("metal" = 53) //CM: matter metal 2000 of 3750 per sheet
 	category = "Glassware"
 
+/datum/autolathe/recipe/ot_hand_labeler
+	name = "Hand labeler"
+	path = /obj/item/tool/hand_labeler
+	resources = list("metal" = 3) //CM: matter metal 125 of 3750 per sheet
+	category = "Tools"
+
 /datum/autolathe/recipe/ot_igniter
 	name = "Igniter"
 	path = /obj/item/assembly/igniter/unsecured
@@ -794,3 +800,54 @@
 			break
 	if(containers_ready) //at least 1 container has finished, ring the bell
 		playsound(loc, 'sound/machines/ding.ogg', 150)
+
+
+//Industrial chemical mixer and grinder, ported from CM-SS13 (chem_master.dm industry_mixer, reagent_grinder.dm industrial).
+//Sprites from CM (science_machines.dmi / kitchen.dmi), copied into ot_mixer.dmi / ot_grinder.dmi.
+/obj/machinery/chem_master/industry_mixer
+	name = "Industrial Chemical Mixer"
+	icon = 'icons/obj/machines/ot_mixer.dmi'
+	icon_state = "industry_mixer0"
+	base_state = "industry_mixer"
+	industrial = TRUE
+	max_pill_count = 0
+
+/// CM: job_check = OT and engineer skill. Same rule as the ordnance lathe, with the PLASTEEL level standing in for CM "trained"
+/obj/machinery/chem_master/industry_mixer/can_operate(mob/living/user)
+	var/datum/job/user_job = istype(user) ? user.job : null
+	if(user_job?.title != ORDNANCE_TECH)
+		balloon_alert(user, "Only an Ordnance Technician can use this")
+		return FALSE
+	if(user.skills.getRating(SKILL_ENGINEER) < SKILL_ENGINEER_PLASTEEL)
+		balloon_alert(user, "Not trained enough")
+		return FALSE
+	return TRUE
+
+/obj/machinery/reagentgrinder/industrial
+	name = "Industrial Grinder"
+	desc = "A heavy-duty variant of the all-in-one grinder meant for grinding large amounts of industrial material. Not food safe."
+	icon = 'icons/obj/machines/ot_grinder.dmi'
+	icon_state = "industry1"
+	limit = 30
+	//CM list; there are no aluminum / copper sheets in TGMC so those two entries are left out
+	blend_items = list(
+		/obj/item/stack/sheet/mineral/phoron = list(/datum/reagent/toxin/phoron = 20),
+		/obj/item/stack/sheet/mineral/uranium = list(/datum/reagent/uranium = 20),
+		/obj/item/stack/sheet/mineral/iron = list(/datum/reagent/iron = 60),
+		/obj/item/stack/sheet/mineral/silver = list(/datum/reagent/silver = 60),
+		/obj/item/stack/sheet/mineral/gold = list(/datum/reagent/gold = 60),
+		/obj/item/stack/sheet/metal = list(/datum/reagent/iron = 60),
+		/obj/item/reagent_containers/food/snacks/grown/corn = list(/datum/reagent/consumable/cornoil = 0),
+	)
+	juice_items = list()
+
+/obj/machinery/reagentgrinder/industrial/Initialize(mapload)
+	. = ..()
+	//CM: comes with a bucket instead of the large beaker
+	QDEL_NULL(beaker)
+	beaker = new /obj/item/reagent_containers/glass/bucket(src)
+	update_icon()
+
+/obj/machinery/reagentgrinder/industrial/update_icon_state()
+	. = ..()
+	icon_state = "industry"+num2text(!isnull(beaker))
