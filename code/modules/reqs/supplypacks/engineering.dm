@@ -144,7 +144,7 @@
 	cost = 300
 
 //Ported from CM-SS13 (supply_packs/research.dm exp_production): canisters for refilling the Ordnance Technician storage tanks.
-//Cost 20 and access are kept as in CM; CM lists it under Research, here it sits in Engineering.
+//Cost raised to 200 (CM: 20) to match the TGMC prices; access is kept as in CM; CM lists it under Research, here it sits in Engineering.
 /datum/supply_packs/engineering/exp_production
 	name = "Explosives production crate (canisters)"
 	contains = list(
@@ -159,7 +159,7 @@
 		/obj/item/reagent_containers/glass/canister/pacid,
 		/obj/item/reagent_containers/glass/canister/pacid,
 	)
-	cost = 20
+	cost = 200
 	containertype = /obj/structure/closet/crate/secure/phoron
 	containername = "explosives production crate"
 	access = ACCESS_MARINE_ENGINEERING
