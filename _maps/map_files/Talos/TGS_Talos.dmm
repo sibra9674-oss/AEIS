@@ -40661,6 +40661,134 @@
 /turf/open/floor/mainship/metal,
 /area/mainship/hallways/hangar)
 
+"aad" = (
+/obj/structure/closet/secure_closet/freezer/industry,
+/turf/open/floor/mainship/red/full,
+/area/mainship/shipboard/ex_firing_range)
+"aae" = (
+/obj/effect/turf_decal/warning_stripes/thin{
+	dir = 8
+	},
+/obj/effect/turf_decal/warning_stripes/thin,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aaf" = (
+/obj/machinery/light/mainship{
+	dir = 4
+	},
+/obj/structure/cable,
+/obj/machinery/power/apc/mainship{
+	dir = 8
+	},
+/obj/effect/turf_decal/warning_stripes/thin,
+/obj/structure/reagent_dispensers/watertank,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aag" = (
+/obj/structure/closet/secure_closet/engineering_welding/ot_materials,
+/turf/open/floor/mainship/red/full,
+/area/mainship/shipboard/ex_firing_range)
+"aah" = (
+/obj/structure/reagent_dispensers/fueltank,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aai" = (
+/obj/machinery/light/mainship{
+	dir = 8
+	},
+/obj/structure/table/mainship,
+/turf/open/floor/mainship/red/full,
+/area/mainship/shipboard/ex_firing_range)
+"aaj" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/start/job/ordnance_tech,
+/turf/open/floor/mainship/red{
+	dir = 8
+	},
+/area/mainship/shipboard/ex_firing_range)
+"aak" = (
+/obj/structure/table/mainship,
+/turf/open/floor/mainship/red/full,
+/area/mainship/shipboard/ex_firing_range)
+"aal" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on/alt{
+	dir = 8
+	},
+/obj/structure/table/mainship,
+/obj/item/demolitions_scanner,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aam" = (
+/obj/structure/table/mainship,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aan" = (
+/obj/machinery/ordnance_lathe,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aao" = (
+/obj/machinery/chem_master,
+/turf/open/floor/mainship/red/full,
+/area/mainship/shipboard/ex_firing_range)
+"aap" = (
+/obj/machinery/light/mainship{
+	dir = 4
+	},
+/obj/machinery/ordnance_lathe,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aaq" = (
+/obj/structure/table/mainship,
+/obj/machinery/chem_dispenser,
+/turf/open/floor/mainship/red/full,
+/area/mainship/shipboard/ex_firing_range)
+"aar" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/computer/demo_sim,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aas" = (
+/obj/structure/reagent_dispensers/fueltank/ot_flammable/oxygen,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aat" = (
+/obj/structure/reagent_dispensers/ot_tank/ammonia,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aau" = (
+/obj/structure/reagent_dispensers/ot_tank/sacid,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aav" = (
+/obj/effect/turf_decal/warning_stripes/thin,
+/obj/structure/reagent_dispensers/ot_tank/pacid,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aaw" = (
+/obj/machinery/atmospherics/pipe/simple/scrubbers/hidden/layer3{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/simple/cyan/hidden/layer1,
+/obj/effect/turf_decal/warning_stripes/thin,
+/obj/structure/reagent_dispensers/ot_tank/custom,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aax" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/turf_decal/warning_stripes/thin,
+/obj/structure/reagent_dispensers/fueltank/ot_flammable/ethanol,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aay" = (
+/obj/effect/turf_decal/warning_stripes/thin,
+/obj/structure/reagent_dispensers/fueltank/ot_flammable/hydrogen,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
+"aaz" = (
+/obj/effect/turf_decal/warning_stripes/thin,
+/obj/structure/reagent_dispensers/fueltank/ot_flammable/methane,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/shipboard/ex_firing_range)
 (1,1,1) = {"
 dBM
 dBM
@@ -79664,13 +79792,13 @@ kyi
 kyi
 kcH
 tGD
-gSL
-iBl
-tiy
-iCk
-dWL
-hkB
-fvl
+aat
+aaq
+aao
+aak
+aai
+aag
+aad
 kmG
 uFR
 mHc
@@ -79921,11 +80049,11 @@ ley
 ley
 lhA
 mWC
-gSL
+aau
 teP
 teP
 teP
-tCv
+aaj
 teP
 teP
 qqB
@@ -80178,13 +80306,13 @@ vtb
 vtb
 lhA
 mWC
-hLH
+aav
 cfm
 fIM
 cfm
 cfm
 saN
-bJi
+aae
 fBw
 mYL
 mHc
@@ -80435,11 +80563,11 @@ fhn
 sDr
 tDY
 paI
-azk
+aaw
 bJb
 emC
 iAh
-kZB
+bJb
 gOb
 bQx
 wYO
@@ -80692,12 +80820,12 @@ alg
 vtb
 lhA
 rAC
-oCG
+aax
 fzh
 uHE
-vWf
+aal
 rpu
-nMR
+gSL
 rSo
 nKA
 jZd
@@ -80949,11 +81077,11 @@ vtb
 efv
 lhA
 mWC
-hLH
-rpu
+aay
+aar
 gSL
+aam
 gSL
-mrV
 gSL
 lpz
 nKA
@@ -81206,13 +81334,13 @@ uVE
 uVE
 jGw
 mWC
-hLH
-gSL
-aJs
-kOA
+aaz
+aas
+aap
+aan
 nKJ
-eQp
-eZi
+aah
+aaf
 mES
 uFR
 guL
