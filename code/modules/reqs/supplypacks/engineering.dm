@@ -161,5 +161,4 @@
 	)
 	cost = 200
 	containertype = /obj/structure/closet/crate/secure/phoron
-	containername = "explosives production crate"
 	access = ACCESS_MARINE_ENGINEERING
