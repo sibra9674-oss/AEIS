@@ -24,6 +24,14 @@
 /obj/effect/turf_decal/warning_stripes/cargo,
 /turf/open/floor/mainship/metal,
 /area/mainship/hallways/hangar)
+"aad" = (
+/obj/effect/turf_decal/warning_stripes/thin{
+	dir = 8
+	},
+/obj/structure/table/mainship,
+/obj/item/tool/screwdriver,
+/turf/open/floor/mainship/metal/full,
+/area/mainship/engineering/ordnance_workshop)
 "aae" = (
 /obj/effect/turf_decal/warning_stripes/thin{
 	dir = 8
@@ -31,9 +39,22 @@
 /obj/effect/turf_decal/warning_stripes/thin,
 /turf/open/floor/mainship/metal/full,
 /area/mainship/engineering/ordnance_workshop)
+"aaf" = (
+/obj/structure/table/mainship,
+/obj/item/reagent_containers/glass/beaker/bluespace,
+/obj/item/reagent_containers/glass/beaker/bluespace,
+/turf/open/floor/mainship/orange/full,
+/area/mainship/engineering/ordnance_workshop)
 "aag" = (
 /obj/structure/closet/secure_closet/engineering_welding/ot_materials,
 /turf/open/floor/mainship/orange/full,
+/area/mainship/engineering/ordnance_workshop)
+"aah" = (
+/obj/effect/turf_decal/warning_stripes/thin,
+/obj/structure/rack,
+/obj/item/stack/sheet/mineral/phoron/medium_stack,
+/obj/item/stack/sheet/mineral/phoron/small_stack,
+/turf/open/floor/mainship/metal/full,
 /area/mainship/engineering/ordnance_workshop)
 "aai" = (
 /obj/machinery/door/firedoor,
@@ -50,10 +71,6 @@
 	dir = 8
 	},
 /area/mainship/engineering/ordnance_workshop)
-"aak" = (
-/obj/structure/table/mainship,
-/turf/open/floor/mainship/orange/full,
-/area/mainship/engineering/ordnance_workshop)
 "aal" = (
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/simple/scrubbers/hidden/layer3{
@@ -62,6 +79,20 @@
 /obj/machinery/atmospherics/pipe/simple/cyan/hidden/layer1,
 /obj/structure/cable,
 /turf/closed/wall/mainship/talos,
+/area/mainship/engineering/ordnance_workshop)
+"aam" = (
+/obj/item/stack/sheet/glass/glass/large_stack,
+/obj/structure/rack,
+/obj/item/stack/sheet/metal/large_stack,
+/turf/open/floor/mainship/metal,
+/area/mainship/engineering/ordnance_workshop)
+"aan" = (
+/obj/machinery/light/mainship{
+	dir = 8
+	},
+/obj/structure/rack,
+/obj/item/reagent_containers/glass/beaker/silver,
+/turf/open/floor/mainship/metal,
 /area/mainship/engineering/ordnance_workshop)
 "aao" = (
 /obj/machinery/atmospherics/pipe/simple/cyan/hidden/layer1,
@@ -224,13 +255,6 @@
 /obj/structure/reagent_dispensers/fueltank,
 /turf/open/floor/mainship/orange/full,
 /area/mainship/engineering/ordnance_workshop)
-"abc" = (
-/obj/effect/turf_decal/warning_stripes/thin{
-	dir = 8
-	},
-/obj/structure/table/mainship,
-/turf/open/floor/mainship/metal/full,
-/area/mainship/engineering/ordnance_workshop)
 "abd" = (
 /obj/structure/bed,
 /obj/item/bedsheet/captain,
@@ -315,23 +339,6 @@
 /obj/effect/turf_decal/warning_stripes/thin,
 /obj/machinery/chem_master/industry_mixer,
 /turf/open/floor/mainship/metal/full,
-/area/mainship/engineering/ordnance_workshop)
-"abp" = (
-/obj/effect/turf_decal/warning_stripes/thin,
-/obj/structure/rack,
-/turf/open/floor/mainship/metal/full,
-/area/mainship/engineering/ordnance_workshop)
-"abq" = (
-/obj/item/stack/sheet/glass/glass/large_stack,
-/obj/structure/rack,
-/turf/open/floor/mainship/metal,
-/area/mainship/engineering/ordnance_workshop)
-"abr" = (
-/obj/machinery/light/mainship{
-	dir = 8
-	},
-/obj/structure/rack,
-/turf/open/floor/mainship/metal,
 /area/mainship/engineering/ordnance_workshop)
 "abs" = (
 /obj/machinery/door_control/mainship/engineering{
@@ -79713,10 +79720,10 @@ gSL
 abv
 gSL
 uFR
-abr
+aan
 aaC
 gSL
-aak
+aaf
 abl
 abi
 abb
@@ -80233,7 +80240,7 @@ abm
 cfm
 fIM
 cfm
-abc
+aad
 saN
 aae
 fBw
@@ -81256,8 +81263,8 @@ aaN
 abu
 uFR
 aaG
-abq
-abp
+aam
+aah
 gSL
 aaN
 gSL
