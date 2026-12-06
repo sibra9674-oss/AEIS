@@ -37,7 +37,18 @@
 /obj/item/fulton_extraction_pack/proc/extract(atom/movable/spirited_away, mob/living/user)
 	if(!do_checks(spirited_away, user))
 		return
+	//with the researcher's switch on (research_grants.dm) alien corpses are delivered to the research room instead of being sold
+	var/turf/research_drop = isxeno(spirited_away) ? get_research_fulton_drop() : null
 	do_extract(spirited_away, user)
+	if(research_drop)
+		user.visible_message(span_notice("[user] finishes attaching [src] to [spirited_away] and activates it."),\
+		span_notice("You attach the pack to [spirited_away] and activate it. It will be delivered to the researchers, no points will be paid."), null, 5)
+		addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(deliver_fultoned_corpse), spirited_away, research_drop, type), 8 SECONDS)
+		uses--
+		if(uses < 1)
+			user.temporarilyRemoveItemFromInventory(src)
+			moveToNullspace()
+		return
 	var/datum/export_report/export_report = spirited_away.supply_export(user.faction)
 	if(export_report)
 		SSpoints.export_history += export_report

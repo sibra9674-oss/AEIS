@@ -98,6 +98,45 @@ GLOBAL_LIST_INIT(research_grant_tiers, list(
 		return recipe
 	return null
 
+/// When TRUE the researcher has switched fultons to "capture": alien corpses are delivered to the research room instead of being sold.
+/// Nothing switches it back automatically, a researcher who forgets it (or leaves the round) leaves requisitions without those points.
+GLOBAL_VAR_INIT(fulton_to_researcher, FALSE)
+/// Where fultoned alien corpses land, put one on the researcher's table
+GLOBAL_LIST_EMPTY(research_fulton_drops)
+
+/obj/effect/landmark/research_fulton_drop
+	name = "research fulton drop"
+	icon_state = "clockwork_orange"
+
+/obj/effect/landmark/research_fulton_drop/Initialize(mapload)
+	. = ..()
+	GLOB.research_fulton_drops += src
+
+/obj/effect/landmark/research_fulton_drop/Destroy()
+	GLOB.research_fulton_drops -= src
+	return ..()
+
+/// The turf a fultoned alien corpse goes to, null if the switch is off or the map has no drop point (then it is sold as usual)
+/proc/get_research_fulton_drop()
+	if(!GLOB.fulton_to_researcher || !length(GLOB.research_fulton_drops))
+		return null
+	var/obj/effect/landmark/research_fulton_drop/drop = pick(GLOB.research_fulton_drops)
+	return get_turf(drop)
+
+/// Called by the fulton pack when the balloon is gone
+/proc/deliver_fultoned_corpse(atom/movable/corpse, turf/destination, trait_source)
+	if(QDELETED(corpse))
+		return
+	if(isliving(corpse))
+		REMOVE_TRAIT(corpse, TRAIT_IMMOBILE, trait_source)
+	corpse.forceMove(destination)
+	destination.visible_message(span_notice("[corpse] lands here, delivered by a fulton."))
+
+/// An export pad for the research room that cannot be unbolted
+/obj/machinery/exportpad/research
+	anchored = TRUE
+	wrenchable = FALSE
+
 /// Fills every empty grant slot whose refresh time has passed
 /proc/refresh_research_grants()
 	for(var/tier in 1 to GRANT_TIER_COUNT)
@@ -205,6 +244,7 @@ GLOBAL_LIST_INIT(research_grant_tiers, list(
 		return
 	refresh_research_grants()
 	var/list/dat = list()
+	dat += "<b>Fulton capture:</b> [GLOB.fulton_to_researcher ? "ON, alien corpses go to the research room, requisitions get no points" : "off, corpses are sold to requisitions"] <a href='byond://?src=[text_ref(src)];toggle_fulton=1'>Switch</a><br><hr>"
 	dat += "<b>Beaker:</b> [beaker ? "[beaker.name] ([beaker.reagents.total_volume] units) <a href='byond://?src=[text_ref(src)];eject_beaker=1'>Eject</a>" : "none"]<br>"
 	dat += "<b>Alien material:</b> [material ? "[material.name] <a href='byond://?src=[text_ref(src)];eject_material=1'>Eject</a>" : "none"]<br><hr>"
 	for(var/tier in 1 to GRANT_TIER_COUNT)
@@ -235,6 +275,10 @@ GLOBAL_LIST_INIT(research_grant_tiers, list(
 	if(!istype(user))
 		return
 
+	if(href_list["toggle_fulton"])
+		GLOB.fulton_to_researcher = !GLOB.fulton_to_researcher
+		log_game("[key_name(user)] switched fulton capture for research [GLOB.fulton_to_researcher ? "on" : "off"].")
+		message_admins("[ADMIN_TPMONTY(user)] switched fulton capture for research [GLOB.fulton_to_researcher ? "on" : "off"].")
 	if(href_list["select"])
 		selected_tier = clamp(text2num(href_list["select"]), 1, GRANT_TIER_COUNT)
 	if(href_list["eject_beaker"] && beaker && !analyzing)
