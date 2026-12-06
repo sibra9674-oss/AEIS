@@ -236,6 +236,7 @@
 #define TRAIT_PSY_DRAINED "psy_drained"//mob was drained of life force by a xenos
 #define TRAIT_HIVE_TARGET "hive_target"//mob is targeted for draining by the hive
 #define TRAIT_RESEARCHED "researched" // Whether the thing has been researched/probed
+#define TRAIT_XENO_DISSECTED "xeno_dissected" // Whether the xeno corpse went through the advanced xeno cutter (leftover material extracted)
 #define TRAIT_STAGGERIMMUNE	"stagger_immunity" //Immunity to stagger
 #define TRAIT_REFLECTIVE_SHIELD "reflective_shield"
 #define TRAIT_PLATES "bulwark_plates"
