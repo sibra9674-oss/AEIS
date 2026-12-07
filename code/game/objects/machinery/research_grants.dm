@@ -2,14 +2,14 @@
  * Research grants.
  *
  * The researcher gets procedurally generated grants: "make a mixture of these reagents". Each grant has a random name and a random recipe
- * made of existing reagents. Mix it in a beaker, put the beaker (and for the upper tiers an alien research material) into the grants console,
+ * made of existing reagents. Mix it in a beaker, put the beaker into the grants console,
  * wait for the analysis and the requisitions get supply points.
  *
- * Tiers (by number of components, the xeno material is required from tier 3):
+ * Tiers (by number of components; the upper tiers include xeno reagents, see xeno.dm, made from xenomorph parts):
  * - tier 1: 2 reagents, exact amounts shown
  * - tier 2: 3 reagents, only the proportions are hidden, the console tells what is off after a failed analysis
- * - tier 3: 4 reagents + alien material tier 2 or better
- * - tier 4: 5 reagents + alien material tier 3 or better
+ * - tier 3: 4 reagents, one of them a xeno reagent
+ * - tier 4: 5 reagents, two of them xeno reagents
  * The rewards use the same scale as the research console (research.dm).
  */
 
@@ -49,20 +49,20 @@ GLOBAL_LIST_INIT(research_grant_pool, list(
 	/datum/reagent/water,
 ))
 
-/// Alien research materials and their level, a grant may ask for a minimum level
-GLOBAL_LIST_INIT(research_grant_xeno_levels, list(
-	/obj/item/research_resource/xeno/tier_one = 1,
-	/obj/item/research_resource/xeno/tier_two = 2,
-	/obj/item/research_resource/xeno/tier_three = 3,
-	/obj/item/research_resource/xeno/tier_four = 4,
+/// Xeno reagents a grant may ask for. They are inert, so they never react with the pool
+GLOBAL_LIST_INIT(research_grant_xeno_pool, list(
+	/datum/reagent/xeno_blood,
+	/datum/reagent/hive_jelly,
+	/datum/reagent/acid_concentrate,
+	/datum/reagent/neural_extract,
 ))
 
-/// Tier settings: number of reagents, reward, analysis time, minimum alien material level (0 = none), proportions hidden
+/// Tier settings: number of reagents (xeno ones included), reward, analysis time, how many of the reagents are xeno ones, proportions hidden
 GLOBAL_LIST_INIT(research_grant_tiers, list(
 	list("components" = 2, "reward" = 50, "time" = 30 SECONDS, "xeno" = 0, "hidden" = FALSE),
 	list("components" = 3, "reward" = 150, "time" = 60 SECONDS, "xeno" = 0, "hidden" = TRUE),
-	list("components" = 4, "reward" = 250, "time" = 90 SECONDS, "xeno" = 2, "hidden" = TRUE),
-	list("components" = 5, "reward" = 800, "time" = 120 SECONDS, "xeno" = 3, "hidden" = TRUE),
+	list("components" = 4, "reward" = 250, "time" = 90 SECONDS, "xeno" = 1, "hidden" = TRUE),
+	list("components" = 5, "reward" = 800, "time" = 120 SECONDS, "xeno" = 2, "hidden" = TRUE),
 ))
 
 /// TRUE if any chemical reaction could happen between the reagents of this list (a reaction needs only reagents from the list)
@@ -78,15 +78,18 @@ GLOBAL_LIST_INIT(research_grant_tiers, list(
 				return TRUE
 	return FALSE
 
-/// Makes a recipe (reagent typepath = units) with the given number of components that does not react on its own, null if it could not
-/proc/generate_grant_recipe(components)
+/// Makes a recipe (reagent typepath = units) with the given number of components, xeno_components of them xeno reagents, that does not react on its own, null if it could not
+/proc/generate_grant_recipe(components, xeno_components = 0)
 	for(var/attempt in 1 to 50)
 		var/list/candidates = GLOB.research_grant_pool.Copy()
 		var/list/picked = list()
-		for(var/i in 1 to components)
+		for(var/i in 1 to components - xeno_components)
 			picked += pick_n_take(candidates)
 		if(grant_set_reacts(picked))
 			continue
+		var/list/xeno_candidates = GLOB.research_grant_xeno_pool.Copy()
+		for(var/i in 1 to xeno_components)
+			picked += pick_n_take(xeno_candidates)
 		var/list/recipe = list()
 		var/total = 0
 		for(var/reagent_type in picked)
@@ -155,8 +158,6 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 	var/tier
 	var/reward
 	var/analysis_time
-	/// Minimum alien material level, 0 if none is needed
-	var/xeno_level = 0
 	/// If TRUE the console does not show the amounts
 	var/hidden_amounts = FALSE
 	/// Reagent typepath = units
@@ -167,9 +168,8 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 	var/list/settings = GLOB.research_grant_tiers[tier]
 	reward = settings["reward"]
 	analysis_time = settings["time"]
-	xeno_level = settings["xeno"]
 	hidden_amounts = settings["hidden"]
-	recipe = generate_grant_recipe(settings["components"])
+	recipe = generate_grant_recipe(settings["components"], settings["xeno"])
 	name = "[pick("Xa", "Vor", "Kel", "Ny", "Zar", "Mo", "Tev", "Ira")][pick("lo", "mir", "dex", "thane", "quin", "bal")]-[rand(10, 99)]"
 
 /// Returns a list of problems with the mixture, empty if it is right
@@ -190,12 +190,10 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 
 /obj/machinery/computer/research_grants
 	name = "research grants console"
-	desc = "Lists research grants and analyses mixtures for them. Insert a beaker with the mixture, and for the higher grants an alien research material."
+	desc = "Lists research grants and analyses mixtures for them. Insert a beaker with the mixture, and for the higher grants xeno reagents made from xenomorph parts."
 	req_access = list(ACCESS_MARINE_RESEARCH)
 	/// The beaker with the mixture
 	var/obj/item/reagent_containers/glass/beaker/beaker
-	/// The alien research material that is used up together with the mixture
-	var/obj/item/research_resource/xeno/material
 	var/analyzing = FALSE
 	/// Which grant (tier) is selected
 	var/selected_tier = 1
@@ -208,7 +206,6 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 
 /obj/machinery/computer/research_grants/Destroy()
 	beaker = null
-	material = null
 	return ..()
 
 /obj/machinery/computer/research_grants/attackby(obj/item/I, mob/user, params)
@@ -228,15 +225,6 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 		balloon_alert(user, "Beaker loaded")
 		updateUsrDialog()
 		return
-	if(istype(I, /obj/item/research_resource/xeno))
-		if(material)
-			balloon_alert(user, "Material already loaded")
-			return
-		if(!user.transferItemToLoc(I, src))
-			return
-		material = I
-		balloon_alert(user, "Material loaded")
-		updateUsrDialog()
 
 /obj/machinery/computer/research_grants/interact(mob/user)
 	. = ..()
@@ -246,7 +234,7 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 	var/list/dat = list()
 	dat += "<b>Fulton capture:</b> [GLOB.fulton_to_researcher ? "ON, alien corpses go to the research room, requisitions get no points" : "off, corpses are sold to requisitions"] <a href='byond://?src=[text_ref(src)];toggle_fulton=1'>Switch</a><br><hr>"
 	dat += "<b>Beaker:</b> [beaker ? "[beaker.name] ([beaker.reagents.total_volume] units) <a href='byond://?src=[text_ref(src)];eject_beaker=1'>Eject</a>" : "none"]<br>"
-	dat += "<b>Alien material:</b> [material ? "[material.name] <a href='byond://?src=[text_ref(src)];eject_material=1'>Eject</a>" : "none"]<br><hr>"
+	dat += "<hr>"
 	for(var/tier in 1 to GRANT_TIER_COUNT)
 		var/datum/research_grant/grant = GLOB.research_grants[tier]
 		if(!grant)
@@ -254,7 +242,7 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 			dat += "<p><b>Grant [tier]:</b> a new grant will appear in about [seconds_left] seconds.</p>"
 			continue
 		dat += "<p><b>[tier == selected_tier ? "&gt;&gt; " : ""]Grant [tier]: [grant.name]</b> - reward [grant.reward] points, analysis [round(grant.analysis_time / 10)] s"
-		dat += "<br>[grant.xeno_level ? "Needs an alien research material of tier [grant.xeno_level] or better.<br>" : ""]"
+		dat += "<br>"
 		for(var/reagent_type in grant.recipe)
 			var/datum/reagent/wanted = GLOB.chemical_reagents_list[reagent_type]
 			dat += "- [wanted.name][grant.hidden_amounts ? "" : ": [grant.recipe[reagent_type]] units"]<br>"
@@ -285,10 +273,6 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 		beaker.forceMove(drop_location())
 		user.put_in_hands(beaker)
 		beaker = null
-	if(href_list["eject_material"] && material && !analyzing)
-		material.forceMove(drop_location())
-		user.put_in_hands(material)
-		material = null
 	if(href_list["analyze"])
 		start_analysis(user)
 	updateUsrDialog()
@@ -303,18 +287,9 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 	if(!beaker || !beaker.reagents.total_volume)
 		balloon_alert(user, "Insert a beaker with the mixture")
 		return
-	if(grant.xeno_level && grant_material_level(material) < grant.xeno_level)
-		balloon_alert(user, "Alien material of tier [grant.xeno_level]+ needed")
-		return
 	analyzing = TRUE
 	report = "Analysing [grant.name]..."
 	addtimer(CALLBACK(src, PROC_REF(finish_analysis), grant, user), grant.analysis_time)
-
-/// Alien material level of the item, 0 if there is none
-/obj/machinery/computer/research_grants/proc/grant_material_level(obj/item/research_resource/xeno/checked)
-	if(!checked)
-		return 0
-	return GLOB.research_grant_xeno_levels[checked.type] || 0
 
 /obj/machinery/computer/research_grants/proc/finish_analysis(datum/research_grant/grant, mob/living/user)
 	analyzing = FALSE
@@ -322,7 +297,7 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 		report = "The grant is no longer available."
 		updateUsrDialog()
 		return
-	if(!beaker || (grant.xeno_level && grant_material_level(material) < grant.xeno_level))
+	if(!beaker)
 		report = "The analysis was interrupted, the samples were removed."
 		updateUsrDialog()
 		return
@@ -334,8 +309,6 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 		return
 
 	beaker.reagents.clear_reagents()
-	if(grant.xeno_level)
-		QDEL_NULL(material)
 	var/faction = user?.faction || FACTION_TERRAGOV
 	SSpoints.supply_points[faction] += grant.reward
 	GLOB.round_statistics.points_from_research += grant.reward

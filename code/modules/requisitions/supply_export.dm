@@ -57,16 +57,13 @@
 			export_value = 500
 		if(XENO_TIER_FOUR)
 			export_value = 1000
-	//cut up corpses are worth less: probed by the field analyzer, then fully dissected in the advanced cutter (see xeno_cutter.dm)
-	if(HAS_TRAIT(src, TRAIT_XENO_DISSECTED))
-		export_value *= XENO_DISSECTED_VALUE_MULT
-	else if(HAS_TRAIT(src, TRAIT_RESEARCHED))
-		export_value *= XENO_PROBED_VALUE_MULT
+	//cut up corpses are worth less: probed by the field analyzer, parts cut out in the advanced cutter (see xeno_parts.dm)
+	export_value *= get_xeno_value_multiplier(src)
 	return export_value
 
 //I hate it but it's how it was so I'm not touching it further than this
 /mob/living/carbon/xenomorph/shrike/get_export_value()
-	return 500
+	return 500 * get_xeno_value_multiplier(src)
 
 /obj/item/reagent_containers/food/snacks/req_pizza/get_export_value()
 	return 10
