@@ -8,6 +8,9 @@
  */
 
 #define XENO_CUTTER_TIME (15 SECONDS)
+/// Where the corpse is drawn on the machine sprite (pixels from the machine origin), placeholders until the sprite is final
+#define XENO_CUTTER_BODY_X 32
+#define XENO_CUTTER_BODY_Y 16
 
 /obj/machinery/xeno_cutter
 	name = "advanced xenomorph cutter"
@@ -65,7 +68,7 @@
 	target.forceMove(src)
 	corpse = target
 	balloon_alert(user, "Corpse loaded")
-	updateUsrDialog()
+	update_appearance()
 
 /obj/machinery/xeno_cutter/attackby(obj/item/I, mob/user, params)
 	. = ..()
@@ -80,7 +83,6 @@
 		return
 	beaker = I
 	balloon_alert(user, "Beaker loaded")
-	updateUsrDialog()
 
 /obj/machinery/xeno_cutter/interact(mob/user)
 	. = ..()
@@ -89,42 +91,83 @@
 	if(!isliving(user) || user.skills.getRating(skill_type) < skill_threshold)
 		balloon_alert(user, "Not skilled enough")
 		return
-	var/list/dat = list()
-	dat += "<b>Beaker:</b> [beaker ? "[beaker.name] ([beaker.reagents.total_volume]/[beaker.reagents.maximum_volume] units) <a href='byond://?src=[text_ref(src)];eject_beaker=1'>Eject</a>" : "none"]<br>"
-	if(!corpse)
-		dat += "<b>Corpse:</b> none, drag a probed xenomorph corpse onto the machine."
-	else
-		dat += "<b>Corpse:</b> [corpse.name] <a href='byond://?src=[text_ref(src)];eject_corpse=1'>Eject</a><br>"
-		dat += "<b>Requisitions would pay now:</b> [round(get_xeno_value_multiplier(corpse) * 100)]% of the full price<hr>"
-		var/list/left = get_xeno_parts_left(corpse)
-		if(!length(left))
-			dat += "Nothing is left to cut."
-		for(var/datum/xeno_part/part AS in left)
-			if(part.id == "blood")
-				dat += "Blood: [GLOB.xeno_blood_by_tier[corpse.tier]] units, -[round(part.price_share * 100)]% price <a href='byond://?src=[text_ref(src)];cut=[part.id]'>Drain into the beaker</a><br>"
-			else
-				dat += "[capitalize(part.name)]: -[round(part.price_share * 100)]% price <a href='byond://?src=[text_ref(src)];cut=[part.id]'>Cut out</a><br>"
-	var/datum/browser/popup = new(user, "xeno_cutter", "<div align='center'>Advanced xenomorph cutter</div>", 400, 400)
-	popup.set_content(dat.Join())
-	popup.open()
+	ui_interact(user)
 
-/obj/machinery/xeno_cutter/Topic(href, href_list)
+/obj/machinery/xeno_cutter/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "XenoCutter", name)
+		ui.open()
+
+/obj/machinery/xeno_cutter/ui_data(mob/user)
+	. = list()
+	.["working"] = working
+	.["hasCorpse"] = !!corpse
+	var/list/beaker_data = null
+	if(beaker)
+		var/list/contents_data = list()
+		for(var/datum/reagent/R AS in beaker.reagents.reagent_list)
+			contents_data += list(list("name" = R.name, "volume" = R.volume, "color" = R.color))
+		beaker_data = list("name" = beaker.name, "volume" = beaker.reagents.total_volume, "max" = beaker.reagents.maximum_volume, "contents" = contents_data)
+	.["beaker"] = beaker_data
+	if(!corpse)
+		return
+	.["corpseName"] = corpse.name
+	.["priceMult"] = get_xeno_value_multiplier(corpse)
+	var/list/parts_data = list()
+	for(var/id in GLOB.xeno_parts)
+		var/datum/xeno_part/part = GLOB.xeno_parts[id]
+		if(!part.fits(corpse))
+			continue
+		parts_data += list(list(
+			"id" = part.id,
+			"name" = part.name,
+			"share" = part.price_share,
+			"isBlood" = part.id == "blood",
+			"amount" = part.id == "blood" ? GLOB.xeno_blood_by_tier[corpse.tier] : part.amount,
+			"removed" = !!HAS_TRAIT_FROM(corpse, TRAIT_XENO_PART_REMOVED, part.id),
+		))
+	.["parts"] = parts_data
+
+/obj/machinery/xeno_cutter/ui_act(action, list/params)
 	. = ..()
 	if(.)
 		return
 	var/mob/living/user = usr
-	if(!istype(user) || !Adjacent(user) || user.incapacitated() || user.skills.getRating(skill_type) < skill_threshold)
+	if(!istype(user) || user.skills.getRating(skill_type) < skill_threshold)
 		return
-	if(href_list["eject_beaker"] && beaker && !working)
-		beaker.forceMove(drop_location())
-		user.put_in_hands(beaker)
-		beaker = null
-	if(href_list["eject_corpse"] && corpse && !working)
-		corpse.forceMove(drop_location())
-		corpse = null
-	if(href_list["cut"])
-		cut_part(user, href_list["cut"])
-	updateUsrDialog()
+	switch(action)
+		if("eject_beaker")
+			if(!beaker || working)
+				return
+			beaker.forceMove(drop_location())
+			user.put_in_hands(beaker)
+			beaker = null
+			return TRUE
+		if("eject_corpse")
+			if(!corpse || working)
+				return
+			corpse.forceMove(drop_location())
+			corpse = null
+			update_appearance()
+			return TRUE
+		if("cut")
+			cut_part(user, params["id"])
+			return TRUE
+
+/obj/machinery/xeno_cutter/update_icon_state()
+	. = ..()
+	icon_state = working ? "working" : "idle"
+
+/// The corpse is drawn on the table, with the manipulators over it
+/obj/machinery/xeno_cutter/update_overlays()
+	. = ..()
+	if(corpse)
+		var/mutable_appearance/body = mutable_appearance(corpse.icon, corpse.icon_state, layer + 0.1)
+		body.pixel_x = XENO_CUTTER_BODY_X
+		body.pixel_y = XENO_CUTTER_BODY_Y
+		. += body
+	. += mutable_appearance(icon, working ? "arms_working" : "arms", layer + 0.2)
 
 /obj/machinery/xeno_cutter/proc/cut_part(mob/living/user, part_id)
 	if(working || !corpse || !powered())
@@ -143,10 +186,12 @@
 			return
 	working = TRUE
 	use_power = ACTIVE_POWER_USE
+	update_appearance()
 	user.balloon_alert_to_viewers("Starts the cutter")
 	var/success = do_after(user, XENO_CUTTER_TIME, NONE, src, BUSY_ICON_FRIENDLY)
 	working = FALSE
 	use_power = IDLE_POWER_USE
+	update_appearance()
 	//everything may have changed while we waited
 	if(!success || QDELETED(corpse) || !powered())
 		return
@@ -157,5 +202,6 @@
 	else
 		new /obj/item/xeno_part(drop_location(), part)
 	ADD_TRAIT(corpse, TRAIT_XENO_PART_REMOVED, part.id)
+	update_appearance()
 	playsound(loc, 'sound/machines/ping.ogg', 25, FALSE)
 	balloon_alert(user, "Done")
