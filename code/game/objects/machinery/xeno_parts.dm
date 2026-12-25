@@ -1,7 +1,7 @@
 /**
  * Xenomorph body parts.
  *
- * The advanced xenomorph cutter (xeno_cutter.dm) cuts selected parts out of a corpse, the xeno extractor (xeno_extractor.dm) turns a part into a reagent.
+ * The advanced xenomorph cutter (xeno_cutter.dm) cuts selected parts out of a corpse, the ordinary chemical grinder turns a part into a reagent.
  * Every removed part lowers what requisitions pay for the corpse, see get_xeno_value_multiplier().
  *
  * NOTE: all numbers here (price shares, reagent amounts, times) are placeholders, tune them.
@@ -19,7 +19,7 @@
 	var/price_share = 0.1
 	/// Castes that have this part (typepaths, subtypes count). Null = every xenomorph
 	var/list/castes
-	/// Reagent typepath the extractor gives
+	/// Reagent typepath the grinder gives
 	var/reagent
 	/// Units of the reagent. For the blood see blood_by_tier
 	var/amount = 30
@@ -112,10 +112,10 @@ GLOBAL_LIST_INIT(xeno_parts, init_xeno_parts())
 			multiplier -= part.price_share
 	return max(multiplier, XENO_MIN_VALUE_MULT)
 
-/// A part cut from a xenomorph, goes into the extractor
+/// A part cut from a xenomorph, goes into a chemical grinder
 /obj/item/xeno_part
 	name = "xenomorph part"
-	desc = "A part cut from a xenomorph. Put it into a xeno extractor to get the reagent out of it."
+	desc = "A part cut from a xenomorph. Grind it in a chemical grinder to get the reagent out of it."
 	icon = 'icons/obj/items/organs.dmi'
 	icon_state = "stomach"
 	w_class = WEIGHT_CLASS_SMALL

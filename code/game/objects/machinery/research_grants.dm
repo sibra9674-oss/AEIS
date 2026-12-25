@@ -6,11 +6,11 @@
  * wait for the analysis and the requisitions get supply points.
  *
  * Tiers (by number of components; the upper tiers include xeno reagents, see xeno.dm, made from xenomorph parts):
- * - tier 1: 2 reagents, exact amounts shown
- * - tier 2: 3 reagents, only the proportions are hidden, the console tells what is off after a failed analysis
- * - tier 3: 4 reagents, one of them a xeno reagent
- * - tier 4: 5 reagents, two of them xeno reagents
- * The rewards use the same scale as the research console (research.dm).
+ * - tier 1: 3 reagents, exact amounts shown
+ * - tier 2: 4 reagents, only the proportions are hidden, the console tells what is off after a failed analysis
+ * - tier 3: 5 reagents, one of them a xeno reagent
+ * - tier 4: 6 reagents, two of them xeno reagents
+ * NOTE: rewards, times, refresh time and volumes are placeholders, tune them (the tier table below and the GRANT_ defines).
  */
 
 #define GRANT_TIER_COUNT 4
@@ -18,9 +18,9 @@
 #define GRANT_UNIT 5
 #define GRANT_TOLERANCE 1
 /// Biggest total volume a recipe may have (what a regular beaker holds)
-#define GRANT_MAX_VOLUME 60
+#define GRANT_MAX_VOLUME 120
 /// How long a completed grant slot stays empty before a new grant appears
-#define GRANT_REFRESH_TIME (5 MINUTES)
+#define GRANT_REFRESH_TIME (10 MINUTES)
 
 /// tier (list index) -> /datum/research_grant, null while the slot waits for a refresh
 GLOBAL_LIST_INIT(research_grants, new /list(GRANT_TIER_COUNT))
@@ -59,10 +59,10 @@ GLOBAL_LIST_INIT(research_grant_xeno_pool, list(
 
 /// Tier settings: number of reagents (xeno ones included), reward, analysis time, how many of the reagents are xeno ones, proportions hidden
 GLOBAL_LIST_INIT(research_grant_tiers, list(
-	list("components" = 2, "reward" = 50, "time" = 30 SECONDS, "xeno" = 0, "hidden" = FALSE),
-	list("components" = 3, "reward" = 150, "time" = 60 SECONDS, "xeno" = 0, "hidden" = TRUE),
-	list("components" = 4, "reward" = 250, "time" = 90 SECONDS, "xeno" = 1, "hidden" = TRUE),
-	list("components" = 5, "reward" = 800, "time" = 120 SECONDS, "xeno" = 2, "hidden" = TRUE),
+	list("components" = 3, "reward" = 15, "time" = 60 SECONDS, "xeno" = 0, "hidden" = FALSE),
+	list("components" = 4, "reward" = 50, "time" = 90 SECONDS, "xeno" = 0, "hidden" = TRUE),
+	list("components" = 5, "reward" = 150, "time" = 120 SECONDS, "xeno" = 1, "hidden" = TRUE),
+	list("components" = 6, "reward" = 400, "time" = 180 SECONDS, "xeno" = 2, "hidden" = TRUE),
 ))
 
 /// TRUE if any chemical reaction could happen between the reagents of this list (a reaction needs only reagents from the list)
@@ -197,8 +197,12 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 	var/analyzing = FALSE
 	/// Which grant (tier) is selected
 	var/selected_tier = 1
-	/// Message from the last analysis
-	var/report = ""
+	/// Result of the last analysis: "ok", "fail" or "" (none yet), and its lines
+	var/report_state = ""
+	var/list/report = list()
+	/// For the progress bar of the interface
+	var/analysis_started = 0
+	var/analysis_duration = 0
 
 /obj/machinery/computer/research_grants/Initialize(mapload)
 	. = ..()
@@ -223,59 +227,95 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 			return
 		beaker = I
 		balloon_alert(user, "Beaker loaded")
-		updateUsrDialog()
 		return
 
 /obj/machinery/computer/research_grants/interact(mob/user)
 	. = ..()
 	if(.)
 		return
+	ui_interact(user)
+
+/obj/machinery/computer/research_grants/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "ResearchGrants", name)
+		ui.open()
+
+/obj/machinery/computer/research_grants/ui_data(mob/user)
+	. = list()
 	refresh_research_grants()
-	var/list/dat = list()
-	dat += "<b>Fulton capture:</b> [GLOB.fulton_to_researcher ? "ON, alien corpses go to the research room, requisitions get no points" : "off, corpses are sold to requisitions"] <a href='byond://?src=[text_ref(src)];toggle_fulton=1'>Switch</a><br><hr>"
-	dat += "<b>Beaker:</b> [beaker ? "[beaker.name] ([beaker.reagents.total_volume] units) <a href='byond://?src=[text_ref(src)];eject_beaker=1'>Eject</a>" : "none"]<br>"
-	dat += "<hr>"
+	.["fulton"] = GLOB.fulton_to_researcher
+	.["analyzing"] = analyzing
+	.["progress"] = analyzing && analysis_duration ? clamp((world.time - analysis_started) / analysis_duration, 0, 1) : 0
+	.["selected"] = selected_tier
+	.["reportState"] = report_state
+	.["report"] = report
+	var/list/beaker_data = null
+	if(beaker)
+		var/list/contents_data = list()
+		for(var/datum/reagent/R AS in beaker.reagents.reagent_list)
+			contents_data += list(list("name" = R.name, "volume" = R.volume, "color" = R.color))
+		beaker_data = list("name" = beaker.name, "volume" = beaker.reagents.total_volume, "max" = beaker.reagents.maximum_volume, "contents" = contents_data)
+	.["beaker"] = beaker_data
+	var/list/grants_data = list()
 	for(var/tier in 1 to GRANT_TIER_COUNT)
 		var/datum/research_grant/grant = GLOB.research_grants[tier]
 		if(!grant)
-			var/seconds_left = max(0, round((GLOB.research_grants_refresh_at[tier] - world.time) / 10))
-			dat += "<p><b>Grant [tier]:</b> a new grant will appear in about [seconds_left] seconds.</p>"
+			grants_data += list(list("tier" = tier, "available" = FALSE, "refreshIn" = max(0, round((GLOB.research_grants_refresh_at[tier] - world.time) / 10))))
 			continue
-		dat += "<p><b>[tier == selected_tier ? "&gt;&gt; " : ""]Grant [tier]: [grant.name]</b> - reward [grant.reward] points, analysis [round(grant.analysis_time / 10)] s"
-		dat += "<br>"
+		var/list/components = list()
 		for(var/reagent_type in grant.recipe)
 			var/datum/reagent/wanted = GLOB.chemical_reagents_list[reagent_type]
-			dat += "- [wanted.name][grant.hidden_amounts ? "" : ": [grant.recipe[reagent_type]] units"]<br>"
-		dat += "[grant.hidden_amounts ? "(proportions unknown, find them by trying)<br>" : ""]"
-		dat += "<a href='byond://?src=[text_ref(src)];select=[tier]'>Select</a></p>"
-	if(report)
-		dat += "<hr><b>Last report:</b><br>[report]<hr>"
-	dat += "<a href='byond://?src=[text_ref(src)];analyze=1'>[analyzing ? "Analysing..." : "Analyse the selected grant"]</a>"
-	var/datum/browser/popup = new(user, "research_grants", "<div align='center'>Research grants</div>", 500, 600)
-	popup.set_content(dat.Join())
-	popup.open()
+			components += list(list(
+				"name" = wanted.name,
+				"color" = wanted.color,
+				"units" = grant.hidden_amounts ? null : grant.recipe[reagent_type],
+				"have" = beaker ? beaker.reagents.get_reagent_amount(reagent_type) : 0,
+				"xeno" = (reagent_type in GLOB.research_grant_xeno_pool),
+			))
+		var/list/unexpected = list()
+		if(beaker)
+			for(var/datum/reagent/present AS in beaker.reagents.reagent_list)
+				if(!(present.type in grant.recipe))
+					unexpected += present.name
+		grants_data += list(list(
+			"tier" = tier,
+			"available" = TRUE,
+			"name" = grant.name,
+			"reward" = grant.reward,
+			"time" = round(grant.analysis_time / 10),
+			"hidden" = grant.hidden_amounts,
+			"components" = components,
+			"unexpected" = unexpected,
+		))
+	.["grants"] = grants_data
 
-/obj/machinery/computer/research_grants/Topic(href, href_list)
+/obj/machinery/computer/research_grants/ui_act(action, list/params)
 	. = ..()
 	if(.)
 		return
 	var/mob/living/user = usr
 	if(!istype(user))
 		return
-
-	if(href_list["toggle_fulton"])
-		GLOB.fulton_to_researcher = !GLOB.fulton_to_researcher
-		log_game("[key_name(user)] switched fulton capture for research [GLOB.fulton_to_researcher ? "on" : "off"].")
-		message_admins("[ADMIN_TPMONTY(user)] switched fulton capture for research [GLOB.fulton_to_researcher ? "on" : "off"].")
-	if(href_list["select"])
-		selected_tier = clamp(text2num(href_list["select"]), 1, GRANT_TIER_COUNT)
-	if(href_list["eject_beaker"] && beaker && !analyzing)
-		beaker.forceMove(drop_location())
-		user.put_in_hands(beaker)
-		beaker = null
-	if(href_list["analyze"])
-		start_analysis(user)
-	updateUsrDialog()
+	switch(action)
+		if("toggle_fulton")
+			GLOB.fulton_to_researcher = !GLOB.fulton_to_researcher
+			log_game("[key_name(user)] switched fulton capture for research [GLOB.fulton_to_researcher ? "on" : "off"].")
+			message_admins("[ADMIN_TPMONTY(user)] switched fulton capture for research [GLOB.fulton_to_researcher ? "on" : "off"].")
+			return TRUE
+		if("select")
+			selected_tier = clamp(text2num(params["tier"]), 1, GRANT_TIER_COUNT)
+			return TRUE
+		if("eject_beaker")
+			if(!beaker || analyzing)
+				return
+			beaker.forceMove(drop_location())
+			user.put_in_hands(beaker)
+			beaker = null
+			return TRUE
+		if("analyze")
+			start_analysis(user)
+			return TRUE
 
 /obj/machinery/computer/research_grants/proc/start_analysis(mob/living/user)
 	if(analyzing)
@@ -288,24 +328,25 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 		balloon_alert(user, "Insert a beaker with the mixture")
 		return
 	analyzing = TRUE
-	report = "Analysing [grant.name]..."
+	report_state = ""
+	report = list()
+	analysis_started = world.time
+	analysis_duration = grant.analysis_time
 	addtimer(CALLBACK(src, PROC_REF(finish_analysis), grant, user), grant.analysis_time)
 
 /obj/machinery/computer/research_grants/proc/finish_analysis(datum/research_grant/grant, mob/living/user)
 	analyzing = FALSE
+	report_state = "fail"
 	if(GLOB.research_grants[grant.tier] != grant)
-		report = "The grant is no longer available."
-		updateUsrDialog()
+		report = list("The grant is no longer available.")
 		return
 	if(!beaker)
-		report = "The analysis was interrupted, the samples were removed."
-		updateUsrDialog()
+		report = list("The analysis was interrupted, the samples were removed.")
 		return
 	var/list/problems = grant.check_mixture(beaker.reagents)
 	if(length(problems))
-		report = "The mixture does not match [grant.name]:<br>[problems.Join("<br>")]"
+		report = list("The mixture does not match [grant.name]:") + problems
 		playsound(loc, 'sound/machines/buzz-two.ogg', 25, FALSE)
-		updateUsrDialog()
 		return
 
 	beaker.reagents.clear_reagents()
@@ -313,13 +354,13 @@ GLOBAL_LIST_EMPTY(research_fulton_drops)
 	SSpoints.supply_points[faction] += grant.reward
 	GLOB.round_statistics.points_from_research += grant.reward
 	SSpoints.export_history += new /datum/export_report(grant.reward, "Research grant: [grant.name]", faction)
-	report = "Grant [grant.name] completed, [grant.reward] points were sent to requisitions."
+	report_state = "ok"
+	report = list("Grant [grant.name] completed, [grant.reward] points were sent to requisitions.")
 	visible_message(span_notice("[src] buzzes: Grant [grant.name] completed, [grant.reward] points."))
 	playsound(loc, 'sound/machines/ping.ogg', 25, FALSE)
 	GLOB.research_grants[grant.tier] = null
 	GLOB.research_grants_refresh_at[grant.tier] = world.time + GRANT_REFRESH_TIME
 	qdel(grant)
-	updateUsrDialog()
 
 #undef GRANT_TIER_COUNT
 #undef GRANT_UNIT

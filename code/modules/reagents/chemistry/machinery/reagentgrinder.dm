@@ -24,6 +24,7 @@
 		/obj/item/grown/nettle/death = list(/datum/reagent/toxin/acid/polyacid = 0),
 		/obj/item/grown/nettle = list(/datum/reagent/toxin/acid = 0),
 		/obj/item/alien_embryo = list(/datum/reagent/consumable/larvajelly = 5),
+		/obj/item/xeno_part = list(), //ground by its own loop in grind(), the reagent depends on the part
 
 		//Blender Stuff
 		/obj/item/reagent_containers/food/snacks/grown/soybeans = list(/datum/reagent/consumable/soymilk = 0),
@@ -338,6 +339,13 @@
 
 		if(length(O.reagents.reagent_list) == 0)
 			remove_object(O)
+
+	//Xenomorph parts: the reagent and the amount come from the part itself
+	for(var/obj/item/xeno_part/O in holdingitems)
+		if(!O.part || beaker.reagents.maximum_volume - beaker.reagents.total_volume < O.part.amount)
+			continue
+		beaker.reagents.add_reagent(O.part.reagent, O.part.amount)
+		remove_object(O)
 
 	//Sheets
 	for (var/obj/item/stack/sheet/O in holdingitems)

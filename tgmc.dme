@@ -1180,7 +1180,6 @@
 #include "code\game\objects\machinery\research_grants.dm"
 #include "code\game\objects\machinery\xeno_parts.dm"
 #include "code\game\objects\machinery\xeno_cutter.dm"
-#include "code\game\objects\machinery\xeno_extractor.dm"
 #include "code\game\objects\machinery\robot_fabricator.dm"
 #include "code\game\objects\machinery\robotic_cradle.dm"
 #include "code\game\objects\machinery\science.dm"

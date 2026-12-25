@@ -1,12 +1,4 @@
-import {
-  Box,
-  Button,
-  LabeledList,
-  NoticeBox,
-  ProgressBar,
-  Section,
-  Stack,
-} from 'tgui-core/components';
+import { Box, Button, Icon, ProgressBar, Stack } from 'tgui-core/components';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
@@ -18,14 +10,19 @@ type Part = {
   isBlood: boolean;
   amount: number;
   removed: boolean;
+  reagent: string;
+  reagentColor: string;
 };
 
 type BeakerReagent = { name: string; volume: number; color: string };
 
 type Data = {
   working: boolean;
+  cuttingName: string;
+  progress: number;
   hasCorpse: boolean;
   corpseName?: string;
+  corpseTier?: number;
   priceMult?: number;
   parts?: Part[];
   beaker: {
@@ -36,127 +33,234 @@ type Data = {
   } | null;
 };
 
+const PART_ICONS: Record<string, string> = {
+  blood: 'tint',
+  neural: 'brain',
+  jelly: 'prescription-bottle',
+  acid: 'flask',
+};
+
+const card = {
+  background: 'rgba(8, 14, 10, 0.72)',
+  border: '1px solid rgba(120, 200, 90, 0.28)',
+  borderRadius: '4px',
+  padding: '8px 10px',
+} as const;
+
+const Caption = (props: { children: React.ReactNode }) => (
+  <Box
+    style={{
+      fontSize: '10px',
+      letterSpacing: '2px',
+      textTransform: 'uppercase',
+      color: '#7bc043',
+      marginBottom: '6px',
+    }}
+  >
+    {props.children}
+  </Box>
+);
+
+const PartCard = (props: { part: Part; disabled: boolean }) => {
+  const { act } = useBackend<Data>();
+  const { part, disabled } = props;
+  return (
+    <Box
+      style={{
+        ...card,
+        opacity: part.removed ? 0.45 : 1,
+        borderColor: part.removed
+          ? 'rgba(255,255,255,0.1)'
+          : 'rgba(120, 200, 90, 0.45)',
+      }}
+    >
+      <Stack align="center">
+        <Stack.Item>
+          <Box
+            style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '50%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: 'rgba(123, 192, 67, 0.15)',
+              border: `2px solid ${part.reagentColor}`,
+            }}
+          >
+            <Icon
+              name={part.removed ? 'check' : PART_ICONS[part.id] || 'bone'}
+              size={1.3}
+              color={part.removed ? 'grey' : part.reagentColor}
+            />
+          </Box>
+        </Stack.Item>
+        <Stack.Item grow>
+          <Box bold style={{ textTransform: 'capitalize' }}>
+            {part.name}
+          </Box>
+          <Box color="label" fontSize="11px">
+            <Icon name="circle" color={part.reagentColor} size={0.6} />{' '}
+            {part.amount}u {part.reagent}
+          </Box>
+          <Box color="bad" fontSize="11px">
+            -{Math.round(part.share * 100)}% price
+          </Box>
+        </Stack.Item>
+        <Stack.Item>
+          <Button
+            width="92px"
+            textAlign="center"
+            icon={part.isBlood ? 'tint' : 'cut'}
+            color={part.isBlood ? 'green' : 'bad'}
+            disabled={part.removed || disabled}
+            onClick={() => act('cut', { id: part.id })}
+          >
+            {part.removed ? 'Removed' : part.isBlood ? 'Drain' : 'Cut out'}
+          </Button>
+        </Stack.Item>
+      </Stack>
+    </Box>
+  );
+};
+
 export const XenoCutter = () => {
   const { act, data } = useBackend<Data>();
-  const { working, hasCorpse, corpseName, priceMult = 1, parts = [], beaker } =
-    data;
+  const {
+    working,
+    cuttingName,
+    progress,
+    hasCorpse,
+    corpseName,
+    corpseTier,
+    priceMult = 1,
+    parts = [],
+    beaker,
+  } = data;
+
+  const priceColor =
+    priceMult > 0.7 ? '#7bc043' : priceMult > 0.4 ? '#e0a020' : '#d6402e';
 
   return (
-    <Window width={460} height={560} theme="xeno">
+    <Window width={470} height={640} theme="xeno">
       <Window.Content scrollable>
-        <Stack vertical fill>
+        <Stack vertical>
           <Stack.Item>
-            <Section
-              title="Specimen"
-              buttons={
-                <Button
-                  icon="eject"
-                  disabled={!hasCorpse || working}
-                  onClick={() => act('eject_corpse')}
-                >
-                  Eject
-                </Button>
-              }
-            >
+            <Box style={card}>
+              <Caption>Specimen</Caption>
               {hasCorpse ? (
-                <LabeledList>
-                  <LabeledList.Item label="Subject">
-                    {corpseName}
-                  </LabeledList.Item>
-                  <LabeledList.Item label="Requisitions pay">
-                    <ProgressBar
-                      value={priceMult}
-                      minValue={0}
-                      maxValue={1}
-                      ranges={{
-                        good: [0.7, 1],
-                        average: [0.4, 0.7],
-                        bad: [0, 0.4],
-                      }}
-                    >
-                      {Math.round(priceMult * 100)}% of the full price
-                    </ProgressBar>
-                  </LabeledList.Item>
-                </LabeledList>
+                <>
+                  <Stack align="center">
+                    <Stack.Item grow>
+                      <Box bold fontSize="16px">
+                        {corpseName}
+                      </Box>
+                      <Box color="label">Tier {corpseTier}</Box>
+                    </Stack.Item>
+                    <Stack.Item>
+                      <Button
+                        icon="eject"
+                        disabled={working}
+                        onClick={() => act('eject_corpse')}
+                      >
+                        Eject
+                      </Button>
+                    </Stack.Item>
+                  </Stack>
+                  <Box mt={1} color="label" fontSize="11px">
+                    REQUISITIONS PAY
+                  </Box>
+                  <ProgressBar value={priceMult} minValue={0} maxValue={1} color={priceColor}>
+                    {Math.round(priceMult * 100)}% of the full price
+                  </ProgressBar>
+                </>
               ) : (
-                <NoticeBox>
-                  Drag a probed xenomorph corpse onto the machine.
-                </NoticeBox>
+                <Box textAlign="center" py={3} color="label">
+                  <Icon name="skull-crossbones" size={2} />
+                  <Box mt={1}>
+                    Drag a probed xenomorph corpse onto the machine.
+                  </Box>
+                </Box>
               )}
-            </Section>
+            </Box>
           </Stack.Item>
+          {working && (
+            <Stack.Item>
+              <Box style={card}>
+                <Caption>Cutting: {cuttingName}</Caption>
+                <ProgressBar value={progress} minValue={0} maxValue={1} color="orange" />
+              </Box>
+            </Stack.Item>
+          )}
           <Stack.Item>
-            <Section title="Parts">
-              {!hasCorpse && <Box color="label">No specimen loaded.</Box>}
-              {hasCorpse && !parts.length && (
-                <Box color="label">Nothing to cut.</Box>
+            <Caption>Parts</Caption>
+            <Stack vertical>
+              {!hasCorpse && (
+                <Box color="label" textAlign="center">
+                  No specimen loaded.
+                </Box>
               )}
               {parts.map((part) => (
-                <Stack key={part.id} align="center" mb={1}>
-                  <Stack.Item grow>
-                    <Box bold color={part.removed ? 'grey' : undefined}>
-                      {part.name[0].toUpperCase() + part.name.slice(1)}
-                    </Box>
-                    <Box color="label">
-                      {part.isBlood
-                        ? `${part.amount} units into the beaker`
-                        : 'Cut out, then extract'}
-                      {' | '}-{Math.round(part.share * 100)}% price
-                    </Box>
-                  </Stack.Item>
-                  <Stack.Item>
-                    <Button
-                      icon={part.isBlood ? 'tint' : 'cut'}
-                      color={part.isBlood ? 'green' : 'bad'}
-                      disabled={part.removed || working || (part.isBlood && !beaker)}
-                      onClick={() => act('cut', { id: part.id })}
-                    >
-                      {part.removed
-                        ? 'Removed'
-                        : part.isBlood
-                          ? 'Drain'
-                          : 'Cut out'}
-                    </Button>
-                  </Stack.Item>
-                </Stack>
+                <Stack.Item key={part.id}>
+                  <PartCard
+                    part={part}
+                    disabled={working || (part.isBlood && !beaker)}
+                  />
+                </Stack.Item>
               ))}
-              {working && <NoticeBox info>Working...</NoticeBox>}
-            </Section>
+            </Stack>
           </Stack.Item>
           <Stack.Item>
-            <Section
-              title="Beaker"
-              buttons={
-                <Button
-                  icon="eject"
-                  disabled={!beaker || working}
-                  onClick={() => act('eject_beaker')}
-                >
-                  Eject
-                </Button>
-              }
-            >
+            <Box style={card}>
+              <Stack align="center">
+                <Stack.Item grow>
+                  <Caption>Beaker</Caption>
+                </Stack.Item>
+                <Stack.Item>
+                  <Button
+                    icon="eject"
+                    disabled={!beaker || working}
+                    onClick={() => act('eject_beaker')}
+                  >
+                    Eject
+                  </Button>
+                </Stack.Item>
+              </Stack>
               {beaker ? (
                 <>
-                  <ProgressBar value={beaker.volume} minValue={0} maxValue={beaker.max}>
-                    {beaker.volume}/{beaker.max} units
-                  </ProgressBar>
-                  <LabeledList mt={1}>
+                  <Box
+                    style={{
+                      display: 'flex',
+                      height: '16px',
+                      borderRadius: '3px',
+                      overflow: 'hidden',
+                      background: 'rgba(255,255,255,0.08)',
+                    }}
+                  >
                     {beaker.contents.map((reagent) => (
-                      <LabeledList.Item
+                      <Box
                         key={reagent.name}
-                        label={reagent.name}
-                        color={reagent.color}
-                      >
-                        {reagent.volume} units
-                      </LabeledList.Item>
+                        style={{
+                          width: `${(reagent.volume / beaker.max) * 100}%`,
+                          background: reagent.color,
+                        }}
+                      />
                     ))}
-                  </LabeledList>
+                  </Box>
+                  <Box mt={1} color="label" fontSize="11px">
+                    {beaker.name}: {Math.round(beaker.volume)}/{beaker.max} units
+                  </Box>
+                  {beaker.contents.map((reagent) => (
+                    <Box key={reagent.name} fontSize="12px">
+                      <Icon name="circle" color={reagent.color} size={0.6} />{' '}
+                      {reagent.name}: {Math.round(reagent.volume)}u
+                    </Box>
+                  ))}
                 </>
               ) : (
                 <Box color="label">Insert a beaker to drain blood.</Box>
               )}
-            </Section>
+            </Box>
           </Stack.Item>
         </Stack>
       </Window.Content>

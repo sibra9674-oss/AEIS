@@ -2,7 +2,7 @@
  * Advanced xenomorph cutter: the ship-side second step of xeno research.
  *
  * A corpse is dragged in, then an expert medic cuts selected parts out of it (see xeno_parts.dm) or drains its blood into a beaker.
- * Cut parts go to the xeno extractor (xeno_extractor.dm). Every removed part lowers what requisitions pay for the corpse.
+ * Cut parts are ground into reagents in an ordinary chemical grinder. Every removed part lowers what requisitions pay for the corpse.
  *
  * NOTE: the cutting time is a placeholder, tune it. The sprite is icons/obj/machines/xeno_cutter.dmi (96x64, 3x2 tiles).
  */
@@ -30,6 +30,10 @@
 	var/skill_type = SKILL_MEDICAL
 	var/skill_threshold = SKILL_MEDICAL_EXPERT
 	var/working = FALSE
+	/// For the progress bar of the interface
+	var/cut_started = 0
+	var/cut_duration = 0
+	var/cutting_name = ""
 	/// The corpse inside
 	var/mob/living/carbon/xenomorph/corpse
 	/// The beaker for the drained blood
@@ -103,6 +107,8 @@
 /obj/machinery/xeno_cutter/ui_data(mob/user)
 	. = list()
 	.["working"] = working
+	.["cuttingName"] = cutting_name
+	.["progress"] = working && cut_duration ? clamp((world.time - cut_started) / cut_duration, 0, 1) : 0
 	.["hasCorpse"] = !!corpse
 	var/list/beaker_data = null
 	if(beaker)
@@ -114,14 +120,18 @@
 	if(!corpse)
 		return
 	.["corpseName"] = corpse.name
+	.["corpseTier"] = corpse.tier
 	.["priceMult"] = get_xeno_value_multiplier(corpse)
 	var/list/parts_data = list()
 	for(var/id in GLOB.xeno_parts)
 		var/datum/xeno_part/part = GLOB.xeno_parts[id]
 		if(!part.fits(corpse))
 			continue
+		var/datum/reagent/result = GLOB.chemical_reagents_list[part.reagent]
 		parts_data += list(list(
 			"id" = part.id,
+			"reagent" = result.name,
+			"reagentColor" = result.color,
 			"name" = part.name,
 			"share" = part.price_share,
 			"isBlood" = part.id == "blood",
@@ -187,6 +197,9 @@
 			return
 	working = TRUE
 	use_power = ACTIVE_POWER_USE
+	cut_started = world.time
+	cut_duration = XENO_CUTTER_TIME
+	cutting_name = part.name
 	update_appearance()
 	user.balloon_alert_to_viewers("Starts the cutter")
 	var/success = do_after(user, XENO_CUTTER_TIME, NONE, src, BUSY_ICON_FRIENDLY)
