@@ -8,11 +8,10 @@
  */
 
 #define XENO_CUTTER_TIME (15 SECONDS)
-/// Where the corpse is drawn on the machine sprite: the middle of the window (pixels from the machine origin; the sprite is 96x64, the window is x 33-63, y 21-42 from the top)
+/// Where the corpse is drawn on the machine sprite: the middle of the window (pixels from the machine origin; the sprite is 96x64, the window glass is x 29-66, y 16-45 from the top, big enough for a full-size 32x32 xenomorph)
 #define XENO_CUTTER_BODY_X 32
 #define XENO_CUTTER_BODY_Y 17
-/// The corpse is shrunk to fit the window. Placeholder, tune it by eye (big castes are drawn off-centre)
-#define XENO_CUTTER_BODY_SCALE 0.6
+
 
 /obj/machinery/xeno_cutter
 	name = "advanced xenomorph cutter"
@@ -168,7 +167,6 @@
 		var/mutable_appearance/body = mutable_appearance(corpse.icon, corpse.icon_state, layer + 0.1)
 		body.pixel_x = XENO_CUTTER_BODY_X
 		body.pixel_y = XENO_CUTTER_BODY_Y
-		body.transform = matrix().Scale(XENO_CUTTER_BODY_SCALE)
 		. += body
 	. += mutable_appearance(icon, working ? "arms_working" : "arms", layer + 0.2)
 
