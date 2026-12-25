@@ -4,7 +4,7 @@
  * A corpse is dragged in, then an expert medic cuts selected parts out of it (see xeno_parts.dm) or drains its blood into a beaker.
  * Cut parts go to the xeno extractor (xeno_extractor.dm). Every removed part lowers what requisitions pay for the corpse.
  *
- * NOTE: the cutting time is a placeholder, tune it. The sprite is a placeholder too (2x3 tiles, bound box only).
+ * NOTE: the cutting time is a placeholder, tune it. The sprite is icons/obj/machines/xeno_cutter.dmi (96x64, 3x2 tiles).
  */
 
 #define XENO_CUTTER_TIME (15 SECONDS)
