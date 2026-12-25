@@ -8,23 +8,25 @@
  */
 
 #define XENO_CUTTER_TIME (15 SECONDS)
-/// Where the corpse is drawn on the machine sprite (pixels from the machine origin), placeholders until the sprite is final
+/// Where the corpse is drawn on the machine sprite: the middle of the window (pixels from the machine origin; the sprite is 96x64, the window is x 33-63, y 21-42 from the top)
 #define XENO_CUTTER_BODY_X 32
-#define XENO_CUTTER_BODY_Y 16
+#define XENO_CUTTER_BODY_Y 17
+/// The corpse is shrunk to fit the window. Placeholder, tune it by eye (big castes are drawn off-centre)
+#define XENO_CUTTER_BODY_SCALE 0.6
 
 /obj/machinery/xeno_cutter
 	name = "advanced xenomorph cutter"
 	desc = "A heavy ship-side machine that cuts parts out of xenomorph corpses and drains their blood. Drag a corpse that was already probed with the xenomorph analyzer onto it."
-	icon = 'icons/obj/machines/bepis.dmi'
-	icon_state = "chamber"
+	icon = 'icons/obj/machines/xeno_cutter.dmi'
+	icon_state = "idle"
 	density = TRUE
 	anchored = TRUE
 	use_power = IDLE_POWER_USE
 	idle_power_usage = 100
 	active_power_usage = 3000
-	//2 tiles wide, 3 tall
-	bound_width = 64
-	bound_height = 96
+	//3 tiles wide, 2 tall (the sprite is 96x64)
+	bound_width = 96
+	bound_height = 64
 	/// Skill needed to operate it (same as the field analyzer)
 	var/skill_type = SKILL_MEDICAL
 	var/skill_threshold = SKILL_MEDICAL_EXPERT
@@ -166,6 +168,7 @@
 		var/mutable_appearance/body = mutable_appearance(corpse.icon, corpse.icon_state, layer + 0.1)
 		body.pixel_x = XENO_CUTTER_BODY_X
 		body.pixel_y = XENO_CUTTER_BODY_Y
+		body.transform = matrix().Scale(XENO_CUTTER_BODY_SCALE)
 		. += body
 	. += mutable_appearance(icon, working ? "arms_working" : "arms", layer + 0.2)
 
